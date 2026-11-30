@@ -19,6 +19,10 @@ load(
     "read_possibly_native_flag",
 )
 load(
+    "@build_bazel_apple_support//xcode:providers.bzl",
+    "XcodeSdkVariantInfo",
+)
+load(
     "@build_bazel_apple_support//xcode/private:providers.bzl",
     "XcodeVersionInfo",
     "XcodeVersionPropertiesInfo",
@@ -35,10 +39,14 @@ def _xcode_config_resolver_impl(ctx):
     if not resolved_target:
         fail("Failed to resolve Xcode configuration.")
 
-    return [
+    providers = [
         resolved_target[XcodeVersionInfo],
         resolved_target[XcodeVersionPropertiesInfo],
     ]
+    if XcodeSdkVariantInfo in resolved_target:
+        providers.append(resolved_target[XcodeSdkVariantInfo])
+
+    return providers
 
 # This is a temporary implementation while the migration from native Xcode
 # configuration to Starlark flags is ongoing. Once the native fragment is

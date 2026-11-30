@@ -20,13 +20,25 @@ load(
     "apple_support",
 )
 load(
+    "@build_bazel_apple_support//lib:xcode_support.bzl",
+    "xcode_support",
+)
+load(
     "@build_bazel_apple_support//xcode:available_xcodes.bzl",
     "available_xcodes",
+)
+load(
+    "@build_bazel_apple_support//xcode:providers.bzl",
+    "XcodeSdkVariantInfo",
 )
 load(
     "@build_bazel_apple_support//xcode:xcode_config.bzl",
     "UNAVAILABLE_XCODE_MESSAGE",
     "xcode_config",
+)
+load(
+    "@build_bazel_apple_support//xcode:xcode_sdk_variant.bzl",
+    "xcode_sdk_variant",
 )
 load(
     "@build_bazel_apple_support//xcode:xcode_version.bzl",
@@ -2401,6 +2413,109 @@ def _make_xcode_fixtures(
 
 # ------------------------------------------------------------------------------
 
+def _current_sdk_reader_impl(ctx):
+    return [xcode_support.get_current_sdk(ctx)]
+
+_current_sdk_reader = rule(
+    implementation = _current_sdk_reader_impl,
+    attrs = apple_support.action_required_attrs(),
+)
+
+def _xcode_config_resolver_forwards_sdk_variant_info(namer):
+    xcode_sdk_variant(
+        name = namer("ios_sdk"),
+        build_version = "24B8118",
+        platform_directory_name = "iPhoneOS",
+        platform_name = "iphoneos",
+        version = "27.2",
+        tags = FIXTURE_TAGS,
+    )
+    xcode_version(
+        name = namer("version272"),
+        sdk = namer(":ios_sdk"),
+        version = "27.2.0.27B52",
+        tags = FIXTURE_TAGS,
+    )
+    xcode_config(
+        name = "xcode_config_resolver_forwards_sdk_variant_info__config",
+        default = namer(":version272"),
+        versions = {namer(":version272"): ["27.2"]},
+        tags = FIXTURE_TAGS,
+    )
+    _current_sdk_reader(
+        name = namer("sdk_reader"),
+        tags = FIXTURE_TAGS,
+    )
+
+    _xcode_config_resolver_forwards_sdk_variant_info_test(
+        name = "xcode_config_resolver_forwards_sdk_variant_info",
+        target_under_test = namer(":sdk_reader"),
+    )
+    return ["xcode_config_resolver_forwards_sdk_variant_info"]
+
+def _xcode_config_resolver_forwards_sdk_variant_info_test_impl(ctx):
+    env = analysistest.begin(ctx)
+
+    target_under_test = analysistest.target_under_test(env)
+    asserts.true(env, XcodeSdkVariantInfo in target_under_test)
+    sdk_info = target_under_test[XcodeSdkVariantInfo]
+    asserts.equals(env, "24B8118", sdk_info.build_version)
+    asserts.equals(env, "iPhoneOS", sdk_info.platform_directory_name)
+    asserts.equals(env, "iphoneos", sdk_info.platform_name)
+    asserts.equals(env, "27.2", str(sdk_info.version))
+
+    return analysistest.end(env)
+
+_xcode_config_resolver_forwards_sdk_variant_info_test = analysistest.make(
+    _xcode_config_resolver_forwards_sdk_variant_info_test_impl,
+    config_settings = {
+        "//command_line_option:xcode_version_config": "@build_bazel_apple_support//test:xcode_config_resolver_forwards_sdk_variant_info__config",
+    },
+)
+
+# ------------------------------------------------------------------------------
+
+def _xcode_config_resolver_without_sdk_variant_info(namer):
+    xcode_version(
+        name = namer("version272"),
+        version = "27.2.0.27B52",
+        tags = FIXTURE_TAGS,
+    )
+    xcode_config(
+        name = "xcode_config_resolver_without_sdk_variant_info__config",
+        default = namer(":version272"),
+        versions = {namer(":version272"): ["27.2"]},
+        tags = FIXTURE_TAGS,
+    )
+
+    _xcode_config_resolver_without_sdk_variant_info_test(
+        name = "xcode_config_resolver_without_sdk_variant_info",
+        target_under_test = "@build_bazel_apple_support//xcode:version_config",
+    )
+    return ["xcode_config_resolver_without_sdk_variant_info"]
+
+def _xcode_config_resolver_without_sdk_variant_info_test_impl(ctx):
+    env = analysistest.begin(ctx)
+
+    target_under_test = analysistest.target_under_test(env)
+    asserts.equals(
+        env,
+        "27.2.0.27B52",
+        str(target_under_test[XcodeVersionInfo].xcode_version()),
+    )
+    asserts.false(env, XcodeSdkVariantInfo in target_under_test)
+
+    return analysistest.end(env)
+
+_xcode_config_resolver_without_sdk_variant_info_test = analysistest.make(
+    _xcode_config_resolver_without_sdk_variant_info_test_impl,
+    config_settings = {
+        "//command_line_option:xcode_version_config": "@build_bazel_apple_support//test:xcode_config_resolver_without_sdk_variant_info__config",
+    },
+)
+
+# ------------------------------------------------------------------------------
+
 def xcode_config_test(name):
     make_all_tests(
         name = name,
@@ -2448,6 +2563,8 @@ def xcode_config_test(name):
             _explicit_xcodes_versions_dict_with_flag,
             _available_xcodes_versions_dict_with_flag,
             _duplicate_aliases_in_versions_dict,
+            _xcode_config_resolver_forwards_sdk_variant_info,
+            _xcode_config_resolver_without_sdk_variant_info,
         ],
     )
 

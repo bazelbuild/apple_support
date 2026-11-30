@@ -51,6 +51,7 @@ bzl_library(
         "//xcode:providers",
         "//xcode:selected_xcode_version_retriever",
         "//xcode:xcode_config",
+        "//xcode:xcode_sdk_variant_bzl",
         "//xcode:xcode_version",
         "//xcode:xcode_version_at_least",
         "//xcode/private:providers",

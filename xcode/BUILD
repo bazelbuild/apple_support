@@ -41,6 +41,7 @@ bzl_library(
     name = "xcode_config_resolver_lib",
     srcs = ["xcode_config_resolver.bzl"],
     deps = [
+        ":providers",
         "//build_settings:build_settings_bzl",
         "//xcode/private:providers",
     ],
@@ -64,7 +65,6 @@ bzl_library(
 bzl_library(
     name = "xcode_sdk_variant_bzl",
     srcs = ["xcode_sdk_variant.bzl"],
-    visibility = ["//visibility:private"],
     deps = [":providers"],
 )
 
