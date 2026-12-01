@@ -38,7 +38,7 @@ x_defaults:
       - "--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0"
 
   linux_common: &linux_common
-    platform: ubuntu2204
+    platform: ubuntu2404
     build_targets:
       - "//test/test_data:multi_arch_cc_binary"
     test_targets:
@@ -255,7 +255,7 @@ tasks:
 
   gazelle_check:
     name: "Gazelle up-to-date"
-    platform: ubuntu2204
+    platform: ubuntu2404
     bazel: latest
     shell_commands:
       - "bazel run //doc:gazelle"
