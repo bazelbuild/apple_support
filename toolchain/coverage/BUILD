@@ -22,12 +22,12 @@ cc_feature(
 
 cc_feature(
     name = "coverage_enabled",
-    feature_name = "coverage_enabled",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:coverage_enabled",
 )
 
 cc_feature(
     name = "coverage_instrumented",
-    feature_name = "coverage_instrumented",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:coverage_instrumented",
 )
 
 # TODO: Remove when we drop bazel 8.x support

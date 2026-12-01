@@ -486,7 +486,6 @@
     "archive_param_file",
     "module_map_without_extern_module",
     "sanitize_pwd",
-    "set_soname",
     "gcc_quoting_for_param_files",
     "supports_pic",
     "module_maps",
@@ -549,7 +548,7 @@
     "compiler_input_flags",
     "compiler_output_flags",
     "linker_param_file",
-    "_soname_flags",
+    "set_soname",
     "__suppress_warnings_wrapper",
     "__treat_warnings_as_errors_wrapper",
     "__external_include_paths_wrapper",
@@ -606,16 +605,6 @@
       "flag_sets": [],
       "implies": [],
       "name": "sanitize_pwd",
-      "provides": [],
-      "requires": [],
-      "type_name": "feature"
-    },
-    {
-      "enabled": true,
-      "env_sets": [],
-      "flag_sets": [],
-      "implies": [],
-      "name": "set_soname",
       "provides": [],
       "requires": [],
       "type_name": "feature"
@@ -2677,8 +2666,9 @@
             "assemble",
             "c++-compile",
             "c++-header-parsing",
-            "c++-module-codegen",
             "c++-module-compile",
+            "c++-module-deps-scanning",
+            "c++20-module-compile",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
@@ -2721,8 +2711,9 @@
             "assemble",
             "c++-compile",
             "c++-header-parsing",
-            "c++-module-codegen",
             "c++-module-compile",
+            "c++-module-deps-scanning",
+            "c++20-module-compile",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
@@ -2754,8 +2745,9 @@
             "assemble",
             "c++-compile",
             "c++-header-parsing",
-            "c++-module-codegen",
             "c++-module-compile",
+            "c++-module-deps-scanning",
+            "c++20-module-compile",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
@@ -2786,8 +2778,9 @@
             "assemble",
             "c++-compile",
             "c++-header-parsing",
-            "c++-module-codegen",
             "c++-module-compile",
+            "c++-module-deps-scanning",
+            "c++20-module-compile",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
@@ -2819,8 +2812,9 @@
             "assemble",
             "c++-compile",
             "c++-header-parsing",
-            "c++-module-codegen",
             "c++-module-compile",
+            "c++-module-deps-scanning",
+            "c++20-module-compile",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
@@ -3000,6 +2994,9 @@
             "c++-header-parsing",
             "c++-module-codegen",
             "c++-module-compile",
+            "c++-module-deps-scanning",
+            "c++20-module-codegen",
+            "c++20-module-compile",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
@@ -3042,8 +3039,9 @@
             "assemble",
             "c++-compile",
             "c++-header-parsing",
-            "c++-module-codegen",
             "c++-module-compile",
+            "c++-module-deps-scanning",
+            "c++20-module-compile",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
@@ -4598,7 +4596,6 @@
             "c++-module-compile",
             "c++-module-deps-scanning",
             "c++20-module-codegen",
-            "c++20-module-compile",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
@@ -4616,6 +4613,31 @@
               "expand_if_true": null,
               "flag_groups": [],
               "flags": [
+                "-c",
+                "%{source_file}"
+              ],
+              "iterate_over": null,
+              "type_name": "flag_group"
+            }
+          ],
+          "type_name": "flag_set",
+          "with_features": []
+        },
+        {
+          "actions": [
+            "c++20-module-compile"
+          ],
+          "flag_groups": [
+            {
+              "expand_if_available": "source_file",
+              "expand_if_equal": null,
+              "expand_if_false": null,
+              "expand_if_not_available": null,
+              "expand_if_true": null,
+              "flag_groups": [],
+              "flags": [
+                "-x",
+                "c++-module",
                 "-c",
                 "%{source_file}"
               ],
@@ -4657,7 +4679,23 @@
     },
     {
       "enabled": true,
-      "env_sets": [],
+      "env_sets": [
+        {
+          "actions": [
+            "c++-module-deps-scanning"
+          ],
+          "env_entries": [
+            {
+              "expand_if_available": "output_file",
+              "key": "DEPS_SCANNER_OUTPUT_FILE",
+              "type_name": "env_entry",
+              "value": "%{output_file}"
+            }
+          ],
+          "type_name": "env_set",
+          "with_features": []
+        }
+      ],
       "flag_sets": [
         {
           "actions": [
@@ -4813,9 +4851,35 @@
     {
       "enabled": true,
       "env_sets": [],
-      "flag_sets": [],
+      "flag_sets": [
+        {
+          "actions": [
+            "c++-link-dynamic-library",
+            "c++-link-nodeps-dynamic-library",
+            "lto-index-for-dynamic-library",
+            "lto-index-for-nodeps-dynamic-library"
+          ],
+          "flag_groups": [
+            {
+              "expand_if_available": "runtime_solib_name",
+              "expand_if_equal": null,
+              "expand_if_false": null,
+              "expand_if_not_available": null,
+              "expand_if_true": null,
+              "flag_groups": [],
+              "flags": [
+                "-Wl,-soname,%{runtime_solib_name}"
+              ],
+              "iterate_over": null,
+              "type_name": "flag_group"
+            }
+          ],
+          "type_name": "flag_set",
+          "with_features": []
+        }
+      ],
       "implies": [],
-      "name": "_soname_flags",
+      "name": "set_soname",
       "provides": [],
       "requires": [],
       "type_name": "feature"
@@ -4945,6 +5009,8 @@
             "c++-header-parsing",
             "c++-module-codegen",
             "c++-module-compile",
+            "c++-module-deps-scanning",
+            "c++20-module-compile",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
@@ -5394,6 +5460,7 @@
             "c++-header-parsing",
             "c++-module-codegen",
             "c++-module-compile",
+            "c++-module-deps-scanning",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
@@ -5428,6 +5495,7 @@
             "c++-header-parsing",
             "c++-module-codegen",
             "c++-module-compile",
+            "c++-module-deps-scanning",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
@@ -5461,6 +5529,7 @@
             "c++-header-parsing",
             "c++-module-codegen",
             "c++-module-compile",
+            "c++-module-deps-scanning",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
@@ -5507,6 +5576,7 @@
             "c++-header-parsing",
             "c++-module-codegen",
             "c++-module-compile",
+            "c++-module-deps-scanning",
             "c-compile",
             "clif-match",
             "linkstamp-compile",
