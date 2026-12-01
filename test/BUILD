@@ -5,6 +5,7 @@ load(":apple_support_test.bzl", "apple_support_test")
 load(":available_xcodes_test.bzl", "available_xcodes_test")
 load(":selected_xcode_version_retriever_test.bzl", "selected_xcode_version_retriever_test")
 load(":xcode_config_test.bzl", "xcode_config_test")
+load(":xcode_sdk_variant_test.bzl", "xcode_sdk_variant_test")
 load(":xcode_support_test.bzl", "xcode_support_test")
 load(":xcode_version_at_least_test.bzl", "xcode_version_at_least_test")
 load(":xcode_version_test.bzl", "xcode_version_test")
@@ -19,6 +20,8 @@ available_xcodes_test(name = "available_xcodes_test")
 selected_xcode_version_retriever_test(name = "selected_xcode_version_retriever_test")
 
 xcode_config_test(name = "xcode_config_test")
+
+xcode_sdk_variant_test(name = "xcode_sdk_variant_test")
 
 xcode_support_test(name = "xcode_support_test")
 

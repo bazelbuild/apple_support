@@ -32,6 +32,7 @@ def _xcode_sdk_variant_impl(ctx):
             archs = ctx.attr.archs,
             build_version = ctx.attr.build_version,
             clangrt_name = ctx.attr.clangrt_name,
+            default_compiler = ctx.attr.default_compiler,
             device_families = ctx.attr.device_families,
             llvm_triple_environment = ctx.attr.llvm_triple_environment,
             llvm_triple_os = ctx.attr.llvm_triple_os,
@@ -49,8 +50,13 @@ def _xcode_sdk_variant_impl(ctx):
                 ctx.attr.minimum_swift_in_os_version,
             ),
             platform_directory_name = ctx.attr.platform_directory_name,
+            platform_family_name = ctx.attr.platform_family_name,
             platform_name = ctx.attr.platform_name,
             resources_platform_name = ctx.attr.resources_platform_name,
+            swift_compatibility_library_in_os_versions = {
+                lib: apple_common.dotted_version(version)
+                for lib, version in ctx.attr.swift_compatibility_library_in_os_versions.items()
+            },
             version = dotted_version_or_none(ctx.attr.version),
         ),
     ]
@@ -77,6 +83,13 @@ xcode_sdk_variant = rule(
                 built-in libraries that should be linked into binaries when
                 using features that require them, such as sanitizers.
             """,
+        ),
+        "default_compiler": attr.string(
+            doc = """\
+                The default compiler identifier specified by this SDK (for
+                example, `"com.apple.compilers.llvm.clang.1_0"`), corresponding
+                to `DTCompiler` in a bundle's `Info.plist` file.
+                """,
         ),
         "device_families": attr.string_dict(
             doc = """\
@@ -142,6 +155,14 @@ xcode_sdk_variant = rule(
                 the files for this SDK.
                 """,
         ),
+        "platform_family_name": attr.string(
+            doc = """\
+                The name of the platform family that this SDK targets (for
+                example, `"iOS"`, `"macOS"`, `"tvOS"`, `"xrOS"`, or
+                `"watchOS"`), as reported by `PlatformFamilyName` in
+                `SDKSettings.json`.
+                """,
+        ),
         "platform_name": attr.string(
             doc = """\
                 The name of the platform that this SDK represents, in the
@@ -157,10 +178,20 @@ xcode_sdk_variant = rule(
                 SDKs.
                 """,
         ),
+        "swift_compatibility_library_in_os_versions": attr.string_dict(
+            doc = """\
+                A mapping from each Swift compatibility dynamic library
+                filename (for example, `"libswift_Concurrency.dylib"` or
+                `"libswiftCompatibilitySpan.dylib"`) to the lowest operating
+                system version in which that library is included in the
+                operating system and no longer needs to be bundled for
+                back-deployment.
+                """,
+        ),
         "version": attr.string(
             doc = """\
-                The full version string for this SDK, which is of the form
-                `<major>.<minor>.<patch>`.
+                The version string for this SDK as reported by
+                `SDKSettings.json` (for example, `"27.2"` or `"10.14.4"`).
                 """,
         ),
     },

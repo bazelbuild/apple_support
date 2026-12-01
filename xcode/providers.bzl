@@ -50,6 +50,11 @@ XcodeSdkVariantInfo = provider(
             built-in libraries that should be linked into binaries when using
             features that require them, such as sanitizers.
             """,
+        "default_compiler": """\
+            `str`. The default compiler identifier specified by this SDK (for
+            example, `"com.apple.compilers.llvm.clang.1_0"`), corresponding to
+            `DTCompiler` in a bundle's `Info.plist` file.
+            """,
         "device_families": """\
             `dict[str, str]`. The device families that are supported when
             compiling resources with this SDK. Each key in the dictionary is the
@@ -98,6 +103,11 @@ XcodeSdkVariantInfo = provider(
             `str`. The name of the `.platform` and `.sdk` directories that
             contain the files for this SDK.
             """,
+        "platform_family_name": """\
+            `str`. The name of the platform family that this SDK targets (for
+            example, `"iOS"`, `"macOS"`, `"tvOS"`, `"xrOS"`, or `"watchOS"`),
+            as reported by `PlatformFamilyName` in `SDKSettings.json`.
+            """,
         "platform_name": """\
             `str`. The name of the platform that this SDK represents, in the
             form used when writing the platform name into a bundle's
@@ -108,9 +118,17 @@ XcodeSdkVariantInfo = provider(
             form used when passing it to resource compiling tools. This is
             typically the same as `platform_name`, but may differ for some SDKs.
             """,
+        "swift_compatibility_library_in_os_versions": """\
+            `dict[str, apple_common.dotted_version]`. A mapping from each Swift
+            compatibility dynamic library filename (for example,
+            `"libswift_Concurrency.dylib"` or
+            `"libswiftCompatibilitySpan.dylib"`) to the lowest operating system
+            version in which that library is included in the operating system
+            and no longer needs to be bundled for back-deployment.
+            """,
         "version": """\
-            `apple_common.dotted_version`. The full version string for this SDK,
-            which is of the form `<major>.<minor>.<patch>`.
+            `apple_common.dotted_version`. The version of this SDK as reported
+            by `SDKSettings.json` (for example, `"27.2"` or `"10.14.4"`).
             """,
     },
 )
