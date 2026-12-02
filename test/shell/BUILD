@@ -29,6 +29,13 @@ sh_test(
         "//crosstool:apple-support-ar-wrapper",
         "@bazel_tools//tools/bash/runfiles",
     ],
+    env = {
+        "APPLE_SDK_PLATFORM": "$(APPLE_SDK_PLATFORM)",
+        "APPLE_SDK_VERSION_OVERRIDE": "$(APPLE_SDK_VERSION_OVERRIDE)",
+        "XCODE_VERSION_OVERRIDE": "$(XCODE_VERSION_OVERRIDE)",
+    },
+    target_compatible_with = ["@platforms//os:macos"],
+    toolchains = ["//toolchain:dynamic_toolchain_info"],
 )
 
 sh_test(

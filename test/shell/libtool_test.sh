@@ -55,6 +55,23 @@ function assert_command() {
   assert_equals "${expected}" "$(cat "${TEST_log}")"
 }
 
+function assert_archive_members() {
+  local archive=$1
+  shift
+  # Apple ar also lists the symbol table.
+  local members
+  members=$(/usr/bin/xcrun ar t "${archive}" | sed -E '/^__\.SYMDEF(_64)?( SORTED)?$/d') || fail "list ${archive}"
+  assert_equals "$(printf '%s\n' "$@")" "${members}"
+}
+
+function compile_function() {
+  local name=$1
+  local object=$2
+  mkdir -p "$(dirname "${object}")"
+  printf 'int %s(void) { return 0; }\n' "${name}" |
+      /usr/bin/xcrun clang -x c -c - -o "${object}" || fail "compile ${object}"
+}
+
 function test_libtool_args() {
   env DEVELOPER_DIR=developer SDKROOT=sdk \
       "${LIBTOOL}" -D -no_warning_for_no_symbols -static -o output.a a.o b.o \
@@ -178,27 +195,33 @@ function test_ar_args_reject_unsupported_flags() {
   expect_log "unsupported ar flags 'ctx'"
 }
 
+function test_ar_rejects_append_and_replace() {
+  local flags
+  for flags in qr rq crsqD; do
+    env DEVELOPER_DIR=developer SDKROOT=sdk \
+        "${LIBTOOL}" "${flags}" output.a a.o \
+        >"${TEST_log}" 2>&1 && fail "accepted conflicting flags '${flags}'"
+    expect_log "ar operations 'q' and 'r' are mutually exclusive"
+  done
+}
+
 function test_ar_toc_only_existing_archive() {
   archive="${TEST_TMPDIR}/existing.a"
   touch "${archive}"
-  env DEVELOPER_DIR=developer SDKROOT=sdk \
-      "${LIBTOOL}" s "${archive}" \
-      >"${TEST_log}" || fail "libtool failed";
+  "${LIBTOOL}" s "${archive}" \
+    >"${TEST_log}" || fail "libtool failed";
   assert_command ""
 }
 
 function test_ar_toc_only_requires_existing_archive() {
   archive="${TEST_TMPDIR}/missing.a"
-  env DEVELOPER_DIR=developer SDKROOT=sdk \
-      "${LIBTOOL}" s "${archive}" \
-      >"${TEST_log}" 2>&1 && fail "libtool succeeded";
+  "${LIBTOOL}" s "${archive}" \
+    >"${TEST_log}" 2>&1 && fail "libtool succeeded";
   expect_log "archive file '${archive}' does not exist"
 }
 
 function test_ar_append_preserves_previous_batches() (
   unset __LIBTOOL_LOG_ONLY
-  export DEVELOPER_DIR="$(/usr/bin/xcode-select -p)"
-  export SDKROOT="$(/usr/bin/xcrun --show-sdk-path)"
   local first="${TEST_TMPDIR}/first.o"
   local second="${TEST_TMPDIR}/second.o"
 
@@ -219,6 +242,66 @@ function test_ar_append_preserves_previous_batches() (
         fail "link both batches (${flags})"
     "${binary}" || fail "run both batches (${flags})"
   done
+)
+
+function test_ar_replace_preserves_previous_members() (
+  unset __LIBTOOL_LOG_ONLY
+  local first="${TEST_TMPDIR}/first.o"
+  local second="${TEST_TMPDIR}/second.o"
+  compile_function first "${first}"
+  compile_function second "${second}"
+
+  local flags
+  for flags in r cr crs crD; do
+    local archive="${TEST_TMPDIR}/replace-${flags}.a"
+    "${LIBTOOL}" "${flags}" "${archive}" "${first}" || fail "create archive (${flags})"
+    "${LIBTOOL}" "${flags}" "${archive}" "${second}" || fail "update archive (${flags})"
+    assert_archive_members "${archive}" first.o second.o
+  done
+)
+
+function test_ar_replace_updates_members_by_name() (
+  unset __LIBTOOL_LOG_ONLY
+  cd "${TEST_TMPDIR}"
+  compile_function old old/middle.o
+  compile_function replacement new/middle.o
+  compile_function first "z first.o"
+  compile_function last "a last.o"
+  compile_function added added.o
+  compile_function another another.o
+
+  local archive=replace.a
+  "${LIBTOOL}" cr "${archive}" "z first.o" old/middle.o "a last.o" || fail "create archive"
+  "${LIBTOOL}" cr "${archive}" another.o new/middle.o added.o || fail "update archive"
+  assert_archive_members "${archive}" "z first.o" middle.o "a last.o" another.o added.o
+  /usr/bin/xcrun nm -gjU "${archive}" >"${TEST_log}" || fail "read archive symbols"
+  expect_log '^_replacement$'
+  expect_not_log '^_old$'
+)
+
+function test_ar_replace_rejects_duplicate_archive_members() (
+  unset __LIBTOOL_LOG_ONLY
+  cd "${TEST_TMPDIR}"
+  compile_function first first/shared.o
+  compile_function second second/shared.o
+  compile_function added added.o
+  "${LIBTOOL}" cq duplicates.a first/shared.o second/shared.o || fail "create archive"
+  assert_archive_members duplicates.a shared.o shared.o
+  cp duplicates.a original.a
+
+  "${LIBTOOL}" r duplicates.a added.o >"${TEST_log}" 2>&1 && fail "accepted duplicate members"
+  expect_log "duplicate archive member 'shared\.o'"
+  cmp original.a duplicates.a || fail "modified archive after rejecting duplicates"
+)
+
+function test_ar_replace_requires_valid_archive() (
+  unset __LIBTOOL_LOG_ONLY
+  local archive="${TEST_TMPDIR}/invalid.a"
+  echo "not an archive" > "${archive}"
+
+  "${LIBTOOL}" cr "${archive}" a.o \
+    >"${TEST_log}" 2>&1 && fail "libtool succeeded";
+  expect_log "cannot update archive '${archive}'"
 )
 
 run_suite "libtool tests"

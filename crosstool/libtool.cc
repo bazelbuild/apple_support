@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <fcntl.h>
+#include <mach-o/ranlib.h>
 #include <spawn.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -23,11 +25,15 @@
 #include <functional>
 #include <iomanip>
 #include <iostream>
+#include <iterator>
 #include <memory>
+#include <optional>
 #include <regex>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 extern char** environ;
@@ -36,6 +42,14 @@ const std::regex libRegex = std::regex(".*\\.a$");
 const std::regex singleArgFlags = std::regex("-arch_only|-o");
 const std::unordered_set<char> supportedArFlags = {
     'c', 'r', 'q', 's', 'D',
+};
+
+// An ar invocation that creates or updates an archive.
+struct ArInvocation {
+  std::string archive;
+  // Whether each input file replaces the existing member with the same name,
+  // as with ar r.
+  bool replace;
 };
 
 // An RAII temporary directory.
@@ -108,7 +122,9 @@ std::vector<const char*> ConvertToCArgs(const std::vector<std::string>& args) {
 
 // Spawns a subprocess for given arguments args. The first argument is used
 // for the executable path.
-bool runSubProcess(const std::vector<std::string>& args) {
+bool runSubProcess(const std::vector<std::string>& args,
+                   const std::filesystem::path& stdout_path = {},
+                   const std::filesystem::path& working_directory = {}) {
   int pipefd[2];  // File descriptors for the pipe
   if (pipe(pipefd) == -1) {
     perror("pipe failed");
@@ -120,16 +136,29 @@ bool runSubProcess(const std::vector<std::string>& args) {
   posix_spawn_file_actions_t actions;
   posix_spawn_file_actions_init(&actions);
 
+  if (!stdout_path.empty()) {
+    posix_spawn_file_actions_addopen(&actions, STDOUT_FILENO,
+                                     stdout_path.c_str(),
+                                     O_WRONLY | O_CREAT | O_TRUNC, 0600);
+  }
+
   // Redirect child's stderr to the write end of the pipe
   posix_spawn_file_actions_adddup2(&actions, pipefd[1], STDERR_FILENO);
   posix_spawn_file_actions_addclose(&actions,
                                     pipefd[0]);  // Close unused read end
 
-  int status = posix_spawn(&pid, args[0].c_str(), &actions, nullptr,
-                           const_cast<char**>(exec_argv.data()), environ);
+  int status = 0;
+  if (!working_directory.empty()) {
+    status = posix_spawn_file_actions_addchdir_np(&actions,
+                                                  working_directory.c_str());
+  }
+  if (status == 0) {
+    status = posix_spawn(&pid, args[0].c_str(), &actions, nullptr,
+                         const_cast<char**>(exec_argv.data()), environ);
+  }
+  posix_spawn_file_actions_destroy(&actions);
   close(pipefd[1]);  // Close write end in the parent
   if (status == 0) {
-    posix_spawn_file_actions_destroy(&actions);
     int wait_status;
     char buffer[256];
 
@@ -173,6 +202,7 @@ bool runSubProcess(const std::vector<std::string>& args) {
       return false;
     }
   } else {
+    close(pipefd[0]);
     std::cerr << "Error forking process '" << args[0] << "'. "
               << strerror(status) << "\n";
     return false;
@@ -262,7 +292,7 @@ bool looksLikeArInvocation(const std::vector<std::string>& args) {
   return args.size() >= 2 && regex_match(args[1], libRegex);
 }
 
-void processArCreateArgs(
+ArInvocation processArCreateArgs(
     const std::vector<std::string>& args,
     std::function<void(const std::string&)> flags_consumer) {
   if (!hasOnlyArFlags(args[0])) {
@@ -271,6 +301,12 @@ void processArCreateArgs(
               << "and 'D'. Please file an issue at "
               << "https://github.com/bazelbuild/apple_support/issues if this "
               << "needs to support another ar invocation.\n";
+    exit(EXIT_FAILURE);
+  }
+  const bool append = args[0].find('q') != std::string::npos;
+  const bool replace = args[0].find('r') != std::string::npos;
+  if (append && replace) {
+    std::cerr << "error: ar operations 'q' and 'r' are mutually exclusive.\n";
     exit(EXIT_FAILURE);
   }
   if (args.size() < 2) {
@@ -296,10 +332,12 @@ void processArCreateArgs(
   flags_consumer(args[1]);
   // libtool creates a new archive, whereas ar q appends to an existing one.
   // Include the previous archive so batched callers such as cc-rs retain it.
-  if (args[0].find('q') != std::string::npos &&
-      std::filesystem::exists(args[1])) {
+  if (append && std::filesystem::exists(args[1])) {
     flags_consumer(args[1]);
   }
+  // ar r also keeps the existing archive, but its members can only be
+  // replaced once all of the input files are known.
+  return {args[1], replace};
 }
 
 std::vector<std::string> expandResponseFiles(
@@ -322,16 +360,19 @@ std::vector<std::string> expandResponseFiles(
   return expanded_args;
 }
 
-void processArgs(const std::vector<std::string> args,
-                 std::function<void(const std::string&)> flags_consumer,
-                 std::function<void(const std::string&)> files_consumer) {
+// Returns the ar invocation that args describe, if they use ar syntax.
+std::optional<ArInvocation> processArgs(
+    const std::vector<std::string> args,
+    std::function<void(const std::string&)> flags_consumer,
+    std::function<void(const std::string&)> files_consumer) {
+  std::optional<ArInvocation> ar_invocation;
   auto start = args.begin();
   if (looksLikeArInvocation(args)) {
     if (isArTocOnlyInvocation(args)) {
       processArTocOnlyArgsAndExit(args);
     }
 
-    processArCreateArgs(args, flags_consumer);
+    ar_invocation = processArCreateArgs(args, flags_consumer);
     start += 2;
   }
 
@@ -356,6 +397,8 @@ void processArgs(const std::vector<std::string> args,
       files_consumer(arg);
     }
   }
+
+  return ar_invocation;
 }
 
 void logInvocation(const std::vector<std::string>& invocation_args,
@@ -407,6 +450,73 @@ void createSymlinks(std::filesystem::path temp_directory,
   }
 }
 
+// Extract the old members together. The archive listing determines their
+// positions; enumerating the extracted directory would lose that order.
+std::optional<std::vector<std::string>> replaceArchiveMembers(
+    const std::string& archive, const std::vector<std::string>& files,
+    const std::filesystem::path& directory) {
+  const auto archive_path = std::filesystem::absolute(archive);
+  auto extracted = directory / "members";
+  auto listing = directory / "member-list";
+  if (!runSubProcess({"/usr/bin/xcrun", "ar", "t", archive_path}, listing)) {
+    return std::nullopt;
+  }
+  std::vector<std::string> members;
+  std::unordered_map<std::string, size_t> positions;
+  std::ptrdiff_t listed_entries = 0;
+  std::ifstream input(listing);
+  for (std::string name; std::getline(input, name);) {
+    ++listed_entries;
+    // Apple ar lists and extracts the symbol table. libtool regenerates it.
+    if (name == SYMDEF || name == SYMDEF_SORTED || name == SYMDEF_64 ||
+        name == SYMDEF_64_SORTED) {
+      continue;
+    }
+    if (name.empty() || name == "." || name == ".." ||
+        std::filesystem::path(name).has_parent_path()) {
+      std::cerr << "error: expected a member basename, got '" << name << "'.\n";
+      return std::nullopt;
+    }
+    if (!positions.emplace(name, members.size()).second) {
+      std::cerr << "error: duplicate archive member '" << name << "'.\n";
+      return std::nullopt;
+    }
+    members.push_back(extracted / name);
+  }
+  if (!input.eof() || input.bad()) {
+    std::cerr << "error: could not read archive member list.\n";
+    return std::nullopt;
+  }
+  std::filesystem::create_directory(extracted);
+  if (!runSubProcess({"/usr/bin/xcrun", "ar", "x", archive_path}, {},
+                     extracted)) {
+    return std::nullopt;
+  }
+
+  // Names can still collide on the filesystem, and ar t splits at newlines.
+  if (std::distance(std::filesystem::directory_iterator(extracted), {}) !=
+      listed_entries) {
+    std::cerr << "error: archive members must have unique basenames without "
+                 "newlines.\n";
+    return std::nullopt;
+  }
+
+  for (const auto& file : files) {
+    if (!std::filesystem::exists(file)) {
+      std::cerr << "error: input file '" << file << "' does not exist.\n";
+      return std::nullopt;
+    }
+    auto [position, added] = positions.emplace(
+        std::filesystem::path(file).filename(), members.size());
+    if (added) {
+      members.push_back(file);
+    } else {
+      members[position->second] = file;
+    }
+  }
+  return members;
+}
+
 int main(int argc, const char* argv[]) {
   std::vector<std::string> args;
   // Set i to 1 to skip executable path
@@ -430,10 +540,26 @@ int main(int argc, const char* argv[]) {
 
   // Detect the invocation mode once, after expanding all response files. An
   // input-only response file may contain archives without being an ar command.
-  processArgs(expandResponseFiles(args), flags_consumer, files_consumer);
+  std::optional<ArInvocation> ar_invocation =
+      processArgs(expandResponseFiles(args), flags_consumer, files_consumer);
 
   std::unique_ptr<TempDirectory> temp_directory = TempDirectory::Create();
-  if (hasDuplicateBasenames(files)) {
+  if (ar_invocation && ar_invocation->replace) {
+    auto archive = rewriteArg(ar_invocation->archive, developer_dir, sdk_root);
+    if (std::filesystem::exists(archive)) {
+      auto members =
+          replaceArchiveMembers(archive, files, temp_directory->GetPath());
+      if (!members) {
+        std::cerr << "error: cannot update archive '" << archive << "'.\n";
+        return EXIT_FAILURE;
+      }
+      files = std::move(*members);
+    }
+  }
+
+  // ar names members after their files, and ar r relies on those names to find
+  // the members to replace.
+  if (!ar_invocation && hasDuplicateBasenames(files)) {
     createSymlinks(temp_directory->GetPath(), files, flags_consumer);
   } else {
     processed_args.insert(processed_args.end(), files.begin(), files.end());
@@ -455,7 +581,7 @@ int main(int argc, const char* argv[]) {
   for (const auto& arg : processed_args) {
     response_file_stream << '"';
     for (auto ch : arg) {
-      if (ch == '"') {
+      if (ch == '"' || ch == '\\') {
         response_file_stream << '\\';
       }
       response_file_stream << ch;
