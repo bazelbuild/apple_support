@@ -79,6 +79,7 @@ dbg_test = make_action_command_line_test_rule(
 
 save_temps_test = make_action_command_line_test_rule(
     config_settings = {
+        "//command_line_option:features": ["treat_warnings_as_errors"],
         "//command_line_option:save_temps": True,
     },
 )
@@ -487,6 +488,7 @@ def compiling_test_suite(name):
         not_expected_argv = [
             "-S",
             "-E",
+            "-Qunused-arguments",
         ],
         mnemonic = "CppCompile",
         target_under_test = "//test/test_data:cc_lib",
@@ -495,7 +497,7 @@ def compiling_test_suite(name):
     save_temps_test(
         name = "{}_output_assembly_file_test".format(name),
         tags = [name],
-        expected_argv = ["-S"],
+        expected_argv = ["-Qunused-arguments", "-S", "-Werror"],
         not_expected_argv = ["-E"],
         argv_filter = "-S",
         mnemonic = "CppCompile",
@@ -505,7 +507,7 @@ def compiling_test_suite(name):
     save_temps_test(
         name = "{}_output_preprocess_file_test".format(name),
         tags = [name],
-        expected_argv = ["-E"],
+        expected_argv = ["-Qunused-arguments", "-E", "-Werror"],
         not_expected_argv = ["-S"],
         argv_filter = "-E",
         mnemonic = "CppCompile",
