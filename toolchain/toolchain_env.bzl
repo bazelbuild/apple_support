@@ -7,9 +7,6 @@ variable reading use cases.
 load("//lib/private:toolchain_flags.bzl", "get_starlark_list", "quote_starlark_string")
 load("//xcode:xcode_configure.bzl", "run_xcode_locator")
 
-_DISABLE_ENV_VAR = "BAZEL_NO_APPLE_CPP_TOOLCHAIN"
-_OLD_DISABLE_ENV_VAR = "BAZEL_USE_CPP_ONLY_TOOLCHAIN"
-
 def _get_escaped_xcode_cxx_inc_directories(repository_ctx, xcode_locator):
     # Assume that everything is managed by Xcode / toolchain installations
     include_dirs = [
@@ -126,11 +123,6 @@ def _toolchain_env_impl(repository_ctx):
     escaped_include_paths = _get_escaped_xcode_cxx_inc_directories(repository_ctx, xcode_locator)
     enable_layering_check = repository_ctx.os.environ.get("APPLE_SUPPORT_LAYERING_CHECK_BETA") != "0"
 
-    env = repository_ctx.os.environ
-    should_disable = _DISABLE_ENV_VAR in env and env[_DISABLE_ENV_VAR] == "1"
-    old_should_disable = _OLD_DISABLE_ENV_VAR in env and env[_OLD_DISABLE_ENV_VAR] == "1"
-    disable_toolchain = should_disable or old_should_disable
-
     repository_ctx.file(
         "BUILD.bazel",
         """\
@@ -229,7 +221,6 @@ cc_feature_set(
             c_opts = get_starlark_list(c_opts),
             conly_opts = get_starlark_list(conly_opts),
             cxx_opts = get_starlark_list(cxx_opts),
-            disable_toolchain = disable_toolchain,
             enable_layering_check = enable_layering_check,
             link_opts = get_starlark_list(link_opts),
         ),
@@ -241,8 +232,6 @@ cc_feature_set(
 
 toolchain_env = repository_rule(
     environ = [
-        _DISABLE_ENV_VAR,
-        _OLD_DISABLE_ENV_VAR,
         "APPLE_SUPPORT_LAYERING_CHECK_BETA",
         "BAZEL_ALLOW_NON_APPLICATIONS_XCODE",  # Signals that some Xcodes may live outside of /Applications and we need to probe further when detecting/configuring them.
         "BAZEL_CONLYOPTS",

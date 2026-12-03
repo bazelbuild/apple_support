@@ -19,24 +19,6 @@ x_defaults:
       - "--module_mirrors=https://bcr.cloudflaremirrors.com"
       - "--test_tag_filters=-skipci"
 
-  common_toolchain_off: &common_toolchain_off
-    <<: *common
-    build_flags:
-      - "--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0"
-    test_flags:
-      - "--test_tag_filters=-skipci,-requires_rules_based_toolchain"
-      - "--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0"
-
-  modern_common_toolchain_off: &modern_common_toolchain_off
-    <<: *modern_common
-    build_flags:
-      - "--module_mirrors=https://bcr.cloudflaremirrors.com"
-      - "--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0"
-    test_flags:
-      - "--module_mirrors=https://bcr.cloudflaremirrors.com"
-      - "--test_tag_filters=-skipci,-requires_rules_based_toolchain"
-      - "--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0"
-
   linux_common: &linux_common
     platform: ubuntu2404
     build_targets:
@@ -55,16 +37,6 @@ x_defaults:
     test_flags:
       - "--module_mirrors=https://bcr.cloudflaremirrors.com"
 
-  modern_linux_common_toolchain_off: &modern_linux_common_toolchain_off
-    <<: *modern_linux_common
-    build_flags:
-      - "--module_mirrors=https://bcr.cloudflaremirrors.com"
-      - "--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0"
-    test_flags:
-      - "--module_mirrors=https://bcr.cloudflaremirrors.com"
-      - "--test_tag_filters=-requires_rules_based_toolchain"
-      - "--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0"
-
   modern_windows_common: &modern_windows_common
     platform: windows
     build_flags:
@@ -74,30 +46,11 @@ x_defaults:
     test_flags:
       - "--module_mirrors=https://bcr.cloudflaremirrors.com"
 
-  modern_windows_common_toolchain_off: &modern_windows_common_toolchain_off
-    <<: *modern_windows_common
-    build_flags:
-      - "--module_mirrors=https://bcr.cloudflaremirrors.com"
-      - "--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0"
-    test_flags:
-      - "--module_mirrors=https://bcr.cloudflaremirrors.com"
-      - "--test_tag_filters=-requires_rules_based_toolchain"
-      - "--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0"
-
 tasks:
   macos_7_lowest:
     name: "7.x lowest supported"
     bazel: "7.4.0"
     <<: *common
-    test_targets:
-      - "//..."
-      - "-//test:linking_generate_cpp_dsym_test"
-      - "-//doc/..."
-
-  macos_7_lowest_toolchain_off:
-    name: "7.x lowest supported (rules toolchain off)"
-    bazel: "7.4.0"
-    <<: *common_toolchain_off
     test_targets:
       - "//..."
       - "-//test:linking_generate_cpp_dsym_test"
@@ -112,44 +65,20 @@ tasks:
       - "-//test:linking_generate_cpp_dsym_test"
       - "-//doc/..."
 
-  macos_7_toolchain_off:
-    name: "7.x LTS (rules toolchain off)"
-    bazel: 7.x
-    <<: *common_toolchain_off
-    test_targets:
-      - "//..."
-      - "-//test:linking_generate_cpp_dsym_test"
-      - "-//doc/..."
-
   macos_8:
     name: "8.x LTS"
     bazel: 8.x
     <<: *modern_common
-
-  macos_8_toolchain_off:
-    name: "8.x LTS (rules toolchain off)"
-    bazel: 8.x
-    <<: *modern_common_toolchain_off
 
   macos_latest:
     name: "Current LTS"
     bazel: last_rc
     <<: *modern_common
 
-  macos_latest_toolchain_off:
-    name: "Current LTS (rules toolchain off)"
-    bazel: last_rc
-    <<: *modern_common_toolchain_off
-
   macos_rolling:
     name: "Latest Rolling"
     bazel: rolling
     <<: *modern_common
-
-  macos_rolling_toolchain_off:
-    name: "Latest Rolling (rules toolchain off)"
-    bazel: rolling
-    <<: *modern_common_toolchain_off
 
   macos_path_stripping:
     name: "Path stripping"
@@ -171,28 +100,6 @@ tasks:
       - "--module_mirrors=https://bcr.cloudflaremirrors.com"
       - "--config=path-stripping"
 
-  macos_path_stripping_toolchain_off:
-    name: "Path stripping (rules toolchain off)"
-    platform: macos_arm64
-    bazel: latest
-    build_targets:
-      - //test/header_parsing:valid_header
-      - //test/layering_check:good_layering_check_objc
-      - //test/test_data:cc_test_binary
-    build_flags:
-      - "--module_mirrors=https://bcr.cloudflaremirrors.com"
-      - "--config=path-stripping"
-      - "--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0"
-    test_targets:
-      - //test/layering_check:good_layering_check
-      - //test/rpaths:test
-      - //test:cc_test_with_objc_deps
-      - //test:linkstamp_test
-    test_flags:
-      - "--module_mirrors=https://bcr.cloudflaremirrors.com"
-      - "--config=path-stripping"
-      - "--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0"
-
   macos_latest_shell_scripts:
     name: "Shell tests"
     platform: macos_arm64
@@ -203,55 +110,25 @@ tasks:
       - test/shell/coverage_test.sh
       - test/shell/toolchain_flags_test.sh
 
-  macos_latest_shell_scripts_toolchain_off:
-    name: "Shell tests (rules toolchain off)"
-    platform: macos_arm64
-    bazel: latest
-    shell_commands:
-      - 'BAZEL_EXTRA_ARGS="--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0" test/shell/layering_check_test.sh'
-      - 'BAZEL_EXTRA_ARGS="--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0" test/shell/header_parsing_test.sh'
-      - 'BAZEL_EXTRA_ARGS="--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0" test/shell/coverage_test.sh'
-      - 'BAZEL_EXTRA_ARGS="--repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=0" test/shell/toolchain_flags_test.sh'
-
   macos_last_green:
     name: "Last Green Bazel"
     bazel: last_green
     <<: *modern_common
-
-  macos_last_green_toolchain_off:
-    name: "Last Green Bazel (rules toolchain off)"
-    bazel: last_green
-    <<: *modern_common_toolchain_off
 
   linux_latest:
     name: "Current LTS"
     bazel: latest
     <<: *modern_linux_common
 
-  linux_latest_toolchain_off:
-    name: "Current LTS (rules toolchain off)"
-    bazel: latest
-    <<: *modern_linux_common_toolchain_off
-
   linux_last_green:
     name: "Last Green Bazel"
     bazel: last_green
     <<: *modern_linux_common
 
-  linux_last_green_toolchain_off:
-    name: "Last Green Bazel (rules toolchain off)"
-    bazel: last_green
-    <<: *modern_linux_common_toolchain_off
-
   windows_latest:
     name: "Current LTS"
     bazel: latest
     <<: *modern_windows_common
-
-  windows_latest_toolchain_off:
-    name: "Current LTS (rules toolchain off)"
-    bazel: latest
-    <<: *modern_windows_common_toolchain_off
 
   gazelle_check:
     name: "Gazelle up-to-date"
