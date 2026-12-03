@@ -70,6 +70,8 @@ def cc_toolchain(
         args = [
             Label("@apple_support_toolchain_env//:include_directories_from_xcode"),
             Label("//toolchain:extra_include_directories"),
+            Label("//toolchain:save_temps_assembly_flags"),
+            Label("//toolchain:save_temps_preprocess_flags"),
         ] + extra_include_directories + select({
             Label("//configs:apple"): [Label("//toolchain:apple_env")],
             "//conditions:default": [],

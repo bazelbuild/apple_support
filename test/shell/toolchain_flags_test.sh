@@ -26,4 +26,14 @@ function test_quoted_include_directory_reaches_the_toolchain() {
   grep -Fxq 'True' "$TEST_log" || fail "Expected the quoted include directory"
 }
 
+function test_save_temps_with_warnings_as_errors() {
+  (
+    unset TEST_TMPDIR
+    bazel_cmd build --save_temps --features=treat_warnings_as_errors \
+      --output_groups=+temp_files -- //test/test_data:cc_lib
+  ) &> "$TEST_log" || fail "Expected the build to save temporary files with warnings as errors"
+  expect_log '/cc_lib\.ii$'
+  expect_log '/cc_lib\.s$'
+}
+
 run_suite "toolchain flags tests"

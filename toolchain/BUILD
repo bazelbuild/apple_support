@@ -442,6 +442,21 @@ enableable_feature(
     args = ["-w"],
 )
 
+# --save_temps actions receive compile-only flags such as -c.
+cc_args(
+    name = "save_temps_assembly_flags",
+    actions = _LIMITED_COMPILE_ACTIONS,
+    args = ["-Qunused-arguments"],
+    requires_not_none = "@rules_cc//cc/toolchains/variables:output_assembly_file",
+)
+
+cc_args(
+    name = "save_temps_preprocess_flags",
+    actions = _LIMITED_COMPILE_ACTIONS,
+    args = ["-Qunused-arguments"],
+    requires_not_none = "@rules_cc//cc/toolchains/variables:output_preprocess_file",
+)
+
 cc_args(
     name = "treat_warnings_as_errors_compile_args",
     actions = _LIMITED_COMPILE_ACTIONS,

@@ -1002,12 +1002,13 @@ please file an issue at https://github.com/bazelbuild/apple_support/issues/new
                     ACTION_NAMES.objcpp_compile,
                 ],
                 flag_groups = [
+                    # --save_temps actions receive compile-only flags such as -c.
                     flag_group(
-                        flags = ["-S"],
+                        flags = ["-Qunused-arguments", "-S"],
                         expand_if_available = "output_assembly_file",
                     ),
                     flag_group(
-                        flags = ["-E"],
+                        flags = ["-Qunused-arguments", "-E"],
                         expand_if_available = "output_preprocess_file",
                     ),
                     flag_group(
