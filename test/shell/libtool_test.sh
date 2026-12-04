@@ -264,16 +264,18 @@ function test_ar_replace_updates_members_by_name() (
   unset __LIBTOOL_LOG_ONLY
   cd "${TEST_TMPDIR}"
   compile_function old old/middle.o
-  compile_function replacement new/middle.o
+  compile_function replacement "new objects/middle.o"
   compile_function first "z first.o"
   compile_function last "a last.o"
   compile_function added added.o
-  compile_function another another.o
+  compile_function another 'back\slash.o'
 
   local archive=replace.a
   "${LIBTOOL}" cr "${archive}" "z first.o" old/middle.o "a last.o" || fail "create archive"
-  "${LIBTOOL}" cr "${archive}" another.o new/middle.o added.o || fail "update archive"
-  assert_archive_members "${archive}" "z first.o" middle.o "a last.o" another.o added.o
+  # Bazel escapes spaces and backslashes in GCC-style response files.
+  printf '%s\n' 'back\\slash.o' 'new\ objects/middle.o' added.o > update.params
+  "${LIBTOOL}" cr "${archive}" @update.params || fail "update archive"
+  assert_archive_members "${archive}" "z first.o" middle.o "a last.o" 'back\slash.o' added.o
   /usr/bin/xcrun nm -gjU "${archive}" >"${TEST_log}" || fail "read archive symbols"
   expect_log '^_replacement$'
   expect_not_log '^_old$'

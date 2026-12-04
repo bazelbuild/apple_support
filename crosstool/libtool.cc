@@ -36,6 +36,8 @@
 #include <utility>
 #include <vector>
 
+#include "response_file.h"
+
 extern char** environ;
 
 const std::regex libRegex = std::regex(".*\\.a$");
@@ -348,7 +350,7 @@ std::vector<std::string> expandResponseFiles(
       std::ifstream params_file(arg.substr(1));
       std::vector<std::string> params_file_args;
       for (std::string line; std::getline(params_file, line);) {
-        params_file_args.push_back(line);
+        params_file_args.push_back(UnescapeResponseFileArg(line));
       }
       auto expanded_params = expandResponseFiles(params_file_args);
       expanded_args.insert(expanded_args.end(), expanded_params.begin(),

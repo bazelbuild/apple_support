@@ -24,10 +24,10 @@ force_exec = rule(
     exec_compatible_with = ["@platforms//os:macos"],
 )
 
-def universal_exec_tool(*, name, out, srcs):
+def universal_exec_tool(*, name, out, srcs, hdrs = []):
     apple_genrule(
         name = name + ".target_config",
-        srcs = srcs,
+        srcs = srcs + hdrs,
         outs = [out],
         cmd = """
 env -i \
@@ -42,8 +42,8 @@ env -i \
     -arch x86_64 \
     -O3 \
     -o $@ \
-    $(SRCS)
-""",
+    %s
+""" % " ".join(["$(execpaths {})".format(src) for src in srcs]),
     )
 
     force_exec(
