@@ -917,9 +917,27 @@ cc_nested_args(
 )
 
 cc_legacy_tool(
+    name = "cpp",
+    path = "/usr/bin/cpp",
+    tool_name = "cpp",
+)
+
+cc_legacy_tool(
     name = "gcov",
     path = "/usr/bin/gcov",
     tool_name = "gcov",
+)
+
+cc_legacy_tool(
+    name = "nm",
+    path = "/usr/bin/nm",
+    tool_name = "nm",
+)
+
+cc_legacy_tool(
+    name = "objdump",
+    path = "/usr/bin/objdump",
+    tool_name = "objdump",
 )
 
 cc_toolchain(

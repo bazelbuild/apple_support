@@ -229,7 +229,10 @@ def cc_toolchain(
             "//conditions:default": [],
         }),
         legacy_tools = [
+            Label("//toolchain:cpp"),
             Label("//toolchain:gcov"),
+            Label("//toolchain:nm"),
+            Label("//toolchain:objdump"),
         ],
         make_variables = select({
             Label("//configs:apple"): [Label("//toolchain:stack_frame_variable")],
