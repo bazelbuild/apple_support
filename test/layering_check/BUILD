@@ -82,6 +82,7 @@ action_command_line_test(
         "-Wno-module-import-in-extern-c",
     ],
     mnemonic = "CppCompile",
+    tags = ["requires_rules_based_toolchain"],
     target_under_test = ":cxx20_non_textual_module_map",
 )
 
@@ -93,6 +94,7 @@ action_command_line_test(
         "-Wno-module-import-in-extern-c",
     ],
     mnemonic = "CppCompile",
+    tags = ["requires_rules_based_toolchain"],
     target_under_test = ":good_layering_check",
 )
 
@@ -100,6 +102,7 @@ action_command_line_test(
     name = "no_cxx_modules_flags_off_without_module_maps_test",
     mnemonic = "CppCompile",
     not_expected_argv = ["-fno-cxx-modules"],
+    tags = ["requires_rules_based_toolchain"],
     target_under_test = ":disabled_bad_layering_check",
 )
 

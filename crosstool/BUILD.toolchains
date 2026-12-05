@@ -14,7 +14,7 @@ _OSX_DEVELOPER_PLATFORM_CPUS = [
             "@platforms//cpu:" + cpu,
         ],
         target_compatible_with = APPLE_PLATFORMS_CONSTRAINTS[arch],
-        toolchain = "@apple_support//toolchain",
+        toolchain = "%{label}".format(arch),
         toolchain_type = "@bazel_tools//tools/cpp:toolchain_type",
         visibility = ["//visibility:public"],
     )

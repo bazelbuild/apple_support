@@ -14,7 +14,10 @@
 
 """Format Apple toolchain flags and paths for generated BUILD files."""
 
-visibility("//toolchain")
+visibility([
+    "//crosstool",
+    "//toolchain",
+])
 
 def get_starlark_list(values):
     """Formats string literals for a generated list attribute."""

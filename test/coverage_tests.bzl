@@ -145,7 +145,7 @@ def coverage_test_suite(name):
             test_rule(
                 name = test_name,
                 target_under_test = "//test/test_data:" + target,
-                tags = [name],
+                tags = [name, "requires_rules_based_toolchain"],
             )
             tests.append(test_name)
 
