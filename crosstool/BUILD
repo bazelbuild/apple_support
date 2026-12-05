@@ -26,18 +26,21 @@ universal_exec_tool(
     name = "exec_wrapped_clang",
     srcs = ["wrapped_clang.cc"],
     out = "wrapped_clang",
+    hdrs = ["response_file.h"],
 )
 
 universal_exec_tool(
     name = "exec_wrapped_clang_pp",
     srcs = ["wrapped_clang.cc"],
     out = "wrapped_clang_pp",
+    hdrs = ["response_file.h"],
 )
 
 universal_exec_tool(
     name = "exec_libtool",
     srcs = ["libtool.cc"],
     out = "apple-support-ar-wrapper",
+    hdrs = ["response_file.h"],
 )
 
 # TODO: Attempt to remove need for wrapper
