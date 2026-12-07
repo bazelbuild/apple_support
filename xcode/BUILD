@@ -100,7 +100,6 @@ xcode_config_resolver(
 bool_flag(
     name = "experimental_prefer_mutual_xcode",
     build_setting_default = True,
-    scope = "universal",
 )
 
 bool_flag(
