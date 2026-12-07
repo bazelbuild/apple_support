@@ -870,7 +870,15 @@ please file an issue at https://github.com/bazelbuild/apple_support/issues/new
                 flag_groups = [flag_group(flags = ["-fobjc-link-runtime"])],
                 with_features = [with_feature_set(not_features = ["kernel_extension"])],
             ),
-        ],
+        ] + ([
+            # The linker only ad-hoc signs arm64 outputs by default. Sign x86_64
+            # outputs too so every macOS link produces a signed binary.
+            flag_set(
+                actions = _DYNAMIC_LINK_ACTIONS,
+                flag_groups = [flag_group(flags = ["-Xlinker", "-adhoc_codesign"])],
+                with_features = [with_feature_set(not_features = ["kernel_extension"])],
+            ),
+        ] if ctx.attr.cpu == "darwin_x86_64" else []),
     )
 
     # We need to pass -object_path_lto in order to get debug symbols when building with LTO.

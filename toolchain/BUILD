@@ -391,6 +391,14 @@ cc_args(
             "-Wl,-no-as-needed",
             "-Wl,-z,relro,-z,now",
         ],
+    }) + select({
+        # The linker only ad-hoc signs arm64 outputs by default. Sign x86_64
+        # outputs too so every macOS link produces a signed binary.
+        ":darwin_x86_64": [
+            "-Xlinker",
+            "-adhoc_codesign",
+        ],
+        "//conditions:default": [],
     }),
     requires_any_of = [":not_kernel_extension"],
 )

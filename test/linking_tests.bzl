@@ -126,6 +126,22 @@ stripopt_test = make_action_command_line_test_rule(
     },
 )
 
+macos_x86_64_test = make_action_command_line_test_rule(
+    config_settings = {
+        "//command_line_option:platforms": str(Label("//platforms:macos_x86_64")),
+        # Link actions are only analyzed, so this also works on a non-macOS host.
+        "//command_line_option:extra_execution_platforms": [str(Label("//platforms:macos_arm64"))],
+    },
+)
+
+macos_arm64_test = make_action_command_line_test_rule(
+    config_settings = {
+        "//command_line_option:platforms": str(Label("//platforms:macos_arm64")),
+        # Link actions are only analyzed, so this also works on a non-macOS host.
+        "//command_line_option:extra_execution_platforms": [str(Label("//platforms:macos_arm64"))],
+    },
+)
+
 def linking_test_suite(name):
     """Tests for linking behavior.
 
@@ -169,6 +185,25 @@ def linking_test_suite(name):
         ],
         mnemonic = "ObjcLink",
         target_under_test = "//test/test_data:ios_binary",
+    )
+
+    macos_x86_64_test(
+        name = "{}_macos_x86_64_adhoc_codesign_test".format(name),
+        tags = [name],
+        expected_argv = [
+            "-Xlinker",
+            "-adhoc_codesign",
+        ],
+        mnemonic = "CppLink",
+        target_under_test = "//test/test_data:cc_test_binary",
+    )
+
+    macos_arm64_test(
+        name = "{}_macos_arm64_no_adhoc_codesign_test".format(name),
+        tags = [name],
+        not_expected_argv = ["-adhoc_codesign"],
+        mnemonic = "CppLink",
+        target_under_test = "//test/test_data:cc_test_binary",
     )
 
     opt_test(
