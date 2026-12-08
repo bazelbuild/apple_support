@@ -49,6 +49,7 @@ cc_feature(
         ":default_sanitizer_flags_args",
     ],
     feature_name = "default_sanitizer_flags",
+    initially_enabled = True,
     requires_any_of = [
         ":asan",
         ":ubsan",

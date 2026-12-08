@@ -12,6 +12,14 @@ bazel_dep(name = "platforms", version = "0.0.9")
 bazel_dep(name = "rules_cc", version = "0.2.29")
 bazel_dep(name = "rules_shell", version = "0.3.0")
 
+# TODO: Remove once https://github.com/bazelbuild/rules_cc/pull/1015 is released
+archive_override(
+    module_name = "rules_cc",
+    integrity = "sha256-3UeYpcRkLHNg8Og7+MgyLIBtvCu8QjDj5CDZeJig0VI=",
+    strip_prefix = "rules_cc-0a14cf43e223b826e1422690d3c2028174ae1d52",
+    urls = ["https://github.com/bazelbuild/rules_cc/archive/0a14cf43e223b826e1422690d3c2028174ae1d52.tar.gz"],
+)
+
 apple_cc_configure = use_extension("//crosstool:setup.bzl", "apple_cc_configure_extension")
 use_repo(apple_cc_configure, "local_config_apple_cc", "local_config_apple_cc_toolchains")
 
