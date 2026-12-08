@@ -4573,7 +4573,9 @@
               "expand_if_true": null,
               "flag_groups": [],
               "flags": [
-                "-fobjc-link-runtime"
+                "-fobjc-link-runtime",
+                "-Xlinker",
+                "-adhoc_codesign"
               ],
               "iterate_over": null,
               "type_name": "flag_group"
