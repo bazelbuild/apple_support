@@ -1354,7 +1354,7 @@ def _detected_xcode_diagnostics(namer):
             versions = [namer(":supported")],
             detected_versions = namer(":" + case + "_detected"),
             tags = FIXTURE_TAGS,
-            **({"xcode_selection_hint": hint} if hint != None else {})
+            **({"xcode_selection_hint": hint} if hint != None else {}),
         )
         name = "detected_xcode_diagnostics_" + case
         _detected_xcode_diagnostics_test(

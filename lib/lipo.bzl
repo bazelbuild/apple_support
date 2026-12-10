@@ -175,7 +175,7 @@ Please use only `input_file` or `input_shell_expression` to express the intended
         apple_platform_info = apple_platform_info,
         apple_fragment = apple_fragment,
         xcode_config = xcode_config,
-        **extra_args
+        **extra_args,
     )
 
 # TODO(apple-rules-team): Add support for other mutating operations here if

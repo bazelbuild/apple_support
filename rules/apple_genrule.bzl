@@ -39,7 +39,7 @@ def apple_genrule(name, **kwargs):
             name = name + "_nonexecutable",
             outs = [intermediate_out],
             visibility = ["//visibility:private"],
-            **sub_kwargs
+            **sub_kwargs,
         )
 
         # Remove anything from kwargs that might have a meaning that isn't wanted
@@ -58,7 +58,7 @@ def apple_genrule(name, **kwargs):
             srcs = [intermediate_out],
             cmd = "cp $< $@",
             executable = True,
-            **kwargs
+            **kwargs,
         )
     else:
         _apple_genrule_inner(name = name, **kwargs)

@@ -45,7 +45,7 @@ def negatable_feature(
             args = args,
             env = env,
             visibility = visibility,
-            **kwargs
+            **kwargs,
         )
 
     cc_feature(
@@ -107,7 +107,7 @@ def enableable_feature(
             name = args_name,
             actions = actions,
             args = args,
-            **kwargs
+            **kwargs,
         )
 
     cc_feature(
