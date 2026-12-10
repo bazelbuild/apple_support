@@ -170,7 +170,6 @@ copy_directory(
 cc_test(
     name = "linking_source_tree_test",
     srcs = [":linking_source_tree"],
-    tags = ["linking"],
 )
 
 objc_library(
