@@ -611,6 +611,20 @@ def linking_test_suite(name):
     )
 
     default_test(
+        name = "{}_source_tree_link_args_test".format(name),
+        tags = [name],
+        # Bazel expands the tree artifact to generated_sources/main.o when it
+        # prepares the linker arguments for execution.
+        expected_argv = ["LINKED_BINARY=$(BIN_DIR)/test/linking_source_tree_test $(BIN_DIR)/test/_objs/linking_source_tree_test/generated_sources"],
+        not_expected_argv = [
+            "--start-lib",
+            "--end-lib",
+        ],
+        mnemonic = "CppLink",
+        target_under_test = "//test:linking_source_tree_test",
+    )
+
+    default_test(
         name = "{}_fully_link_static_lib_test".format(name),
         tags = [name],
         expected_argv = [
