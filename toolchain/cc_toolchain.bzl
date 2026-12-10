@@ -117,7 +117,10 @@ def cc_toolchain(
         }) + [
             Label("@rules_cc//cc/toolchains/args/runtime_library_search_directories:feature"),
             Label("@rules_cc//cc/toolchains/args/library_search_directories:feature"),
-            Label("@rules_cc//cc/toolchains/args/libraries_to_link:feature"),
+        ] + select({
+            Label("//configs:apple"): [Label("//toolchain/linking:feature")],
+            "//conditions:default": [Label("@rules_cc//cc/toolchains/args/libraries_to_link:feature")],
+        }) + [
             Label("//toolchain/objc:objc_link_flag"),
             Label("//toolchain:pch"),
             Label("//toolchain/objc:__apple_default_warnings"),
