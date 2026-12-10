@@ -501,7 +501,7 @@ def _run(
             xcode_config = xcode_config,
             apple_platform_info = apple_platform_info,
             apple_fragment = apple_fragment,
-            **kwargs
+            **kwargs,
         ))
         return
 
@@ -525,7 +525,7 @@ def _run(
         xcode_config = xcode_config,
         apple_platform_info = apple_platform_info,
         apple_fragment = apple_fragment,
-        **kwargs
+        **kwargs,
     )
 
     all_arguments = []
@@ -571,7 +571,7 @@ def _run(
         executable = processor_script,
         arguments = all_arguments,
         tools = all_tools,
-        **processed_kwargs
+        **processed_kwargs,
     )
 
 def _run_shell(
@@ -611,7 +611,7 @@ def _run_shell(
         xcode_config = xcode_config,
         apple_platform_info = apple_platform_info,
         apple_fragment = apple_fragment,
-        **kwargs
+        **kwargs,
     ))
 
 def _target_arch_from_rule_ctx(

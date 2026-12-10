@@ -168,7 +168,7 @@ def _xcode_config_impl(ctx):
                 field: getattr(xcode_version_properties, field)
                 for field in _NATIVE_XCODE_PROPERTIES_SDK_FIELDS
                 if getattr(xcode_version_properties, field) != None
-            }
+            },
         ))
 
     # TODO: b/367688113 - Once we've migrated all clients to generate and use

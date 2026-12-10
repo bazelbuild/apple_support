@@ -108,7 +108,7 @@ def _apple_genrule_impl(ctx):
             xcode_config = xcode_config,
             apple_fragment = ctx.fragments.apple,
             apple_platform_info = apple_platform_info,
-            **action_args
+            **action_args,
         )
     else:
         ctx.actions.run(**action_args)
