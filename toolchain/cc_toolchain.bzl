@@ -50,7 +50,8 @@ def cc_toolchain(
             before it; None (the default) means Xcode's tools, which accept
             them all.
         extra_enabled_features: A `cc_feature_set` of extra features to enable.
-        extra_known_features: A `cc_feature_set` of extra features to make known.
+        extra_known_features: A `cc_feature_set` of extra features to make
+            known. They start in their `cc_feature.initially_enabled` state.
         extra_include_directories: A `cc_args` of extra include directories.
         dynamic_runtime_lib: Passed through to `cc_toolchain`. The dynamic
             library to link when `static_link_cpp_runtimes` is enabled.
@@ -82,9 +83,9 @@ def cc_toolchain(
         }),
         compiler = "clang",
         # TODO: Use experimental_replace_legacy_action_config_features as long as ordering isn't an issue
-        enabled_features = [
+        features = [
             # NOTE: ORDER MATTERS
-            Label("//toolchain:_enabled_markers"),
+            Label("//toolchain:_marker_features"),
             Label("@rules_cc//cc/toolchains/args/layering_check:module_maps"),  # NOTE: This is a marker feature
             Label("@rules_cc//cc/toolchains/args/strip_flags:feature"),
             Label("//toolchain/objc:__objc_executable_feature"),
@@ -100,8 +101,8 @@ def cc_toolchain(
             Label("//toolchain:ns_block_assertions"),
             Label("//toolchain:debug_prefix_map_pwd_is_dot"),
             Label("//toolchain:remap_xcode_path"),
-            Label("//toolchain:generate_dsym_file_wrapper"),
-            Label("//toolchain:generate_linkmap_wrapper"),
+            Label("//toolchain:generate_dsym_file"),
+            Label("//toolchain:generate_linkmap"),
         ] + select({
             Label("//configs:apple"): [Label("//toolchain:oso_prefix_is_pwd")],
             "//conditions:default": [],
@@ -110,7 +111,7 @@ def cc_toolchain(
             "//conditions:default": [Label("@rules_cc//cc/toolchains/args/strip_debug_symbols:feature")],
         }) + [
             Label("@rules_cc//cc/toolchains/args/shared_flag:feature"),
-            Label("//toolchain:kernel_extension_wrapper"),
+            Label("//toolchain:kernel_extension"),
         ] + select({
             Label("//configs:apple"): [Label("//toolchain:output_execpath_flags")],
             "//conditions:default": [Label("//toolchain:linux_output_execpath_flags")],
@@ -127,20 +128,20 @@ def cc_toolchain(
         }) + [
             Label("@rules_cc//cc/toolchains/args/include_flags:feature"),
             Label("@rules_cc//cc/toolchains/args/dependency_file:feature"),
-            Label("//toolchain:serialized_diagnostics_file_wrapper"),
+            Label("//toolchain:serialized_diagnostics_file"),
             Label("@rules_cc//cc/toolchains/args/pic_flags:feature"),
             Label("@rules_cc//cc/toolchains/args/preprocessor_defines:feature"),
-            Label("//toolchain/pgo:fdo_instrument_wrapper"),
-            Label("//toolchain/pgo:fdo_optimize_wrapper"),
-            Label("//toolchain/pgo:autofdo_wrapper"),
+            Label("//toolchain/pgo:fdo_instrument"),
+            Label("//toolchain/pgo:fdo_optimize"),
+            Label("//toolchain/pgo:autofdo"),
         ] + select({
             Label("//configs:apple"): [Label("//toolchain:lto_object_path")],
             "//conditions:default": [],
         }) + [
-            Label("//toolchain/coverage:llvm_coverage_map_format_wrapper"),
-            Label("//toolchain/coverage:gcc_coverage_map_format_wrapper"),
+            Label("//toolchain/coverage:llvm_coverage_map_format"),
+            Label("//toolchain/coverage:gcc_coverage_map_format"),
             Label("//toolchain/coverage:coverage_prefix_map"),
-            Label("//toolchain/coverage:_coverage_prefix_map_absolute_sources_non_hermetic_wrapper"),
+            Label("//toolchain/coverage:_coverage_prefix_map_absolute_sources_non_hermetic"),
             Label("//toolchain/objc:__apple_default_compiler_flags"),
         ] + [sysroot_feature] + [
             Label("//toolchain:headerpad"),
@@ -151,23 +152,19 @@ def cc_toolchain(
         ] if flags_from_env else []) + [
             Label("//toolchain:default_required_flags"),
             Label("//toolchain:__apply_simulator_compiler_flags"),
-            Label("//toolchain/sanitizers:asan_wrapper"),
-            Label("//toolchain/sanitizers:tsan_wrapper"),
-            Label("//toolchain/sanitizers:ubsan_wrapper"),
+            Label("//toolchain/sanitizers:asan"),
+            Label("//toolchain/sanitizers:tsan"),
+            Label("//toolchain/sanitizers:ubsan"),
             Label("//toolchain/sanitizers:default_sanitizer_flags"),
         ] + ([
             Label("@apple_support_toolchain_env//:copts_from_env"),
         ] if flags_from_env else []) + [
             Label("//toolchain:default_link_flags"),
-        ] + select({
-            Label("//toolchain:opt_mode"): [Label("//toolchain:dead_strip")],
-            "//conditions:default": [],
-        }) + [
             Label("//toolchain:no_deduplicate"),
             Label("//toolchain:function_sections"),
-            Label("//toolchain:dead_strip_wrapper"),
+            Label("//toolchain:dead_strip"),  # NOTE: Enabled by default with -c opt
             Label("//toolchain:apply_implicit_frameworks"),
-            Label("//toolchain:link_cocoa_wrapper"),
+            Label("//toolchain:link_cocoa"),
             Label("//toolchain:extra_enabled_features"),
         ] + extra_enabled_features + [
             Label("@rules_cc//cc/toolchains/args/compile_flags:user_compile_flags_feature"),  # TODO: Switch to compile_flags:feature if ordering isn't an issue
@@ -176,8 +173,8 @@ def cc_toolchain(
             Label("@rules_cc//cc/toolchains/args/compiler_output_flags:feature"),
             Label("@rules_cc//cc/toolchains/args/linker_param_file:feature"),
             Label("@rules_cc//cc/toolchains/args/soname_flags:feature"),
-            Label("//toolchain:suppress_warnings_wrapper"),
-            Label("//toolchain:treat_warnings_as_errors_wrapper"),
+            Label("//toolchain:suppress_warnings"),
+            Label("//toolchain:treat_warnings_as_errors"),
         ] + (select({
             Label("//configs:apple"): [
                 Label("//toolchain:no_warn_duplicate_libraries"),
@@ -185,39 +182,19 @@ def cc_toolchain(
             ],
             "//conditions:default": [],
         }) if linker_takes_apple_flags else []) + [
-            Label("//toolchain:external_include_paths_wrapper"),
+            Label("//toolchain:external_include_paths"),
         ] + select({
             Label("//configs:apple"): [
                 Label("@apple_support_toolchain_env//:off_by_default_layering_check_enabled_features"),
             ],
             "//conditions:default": [],
-        }),
-        known_features = [
-            Label("//toolchain:_marker_features"),
+        }) + [
             Label("//toolchain:opt"),
             Label("//toolchain:dbg"),
             Label("//toolchain:fastbuild"),
             Label("//toolchain/coverage"),
             Label("//toolchain/coverage:coverage_enabled"),
             Label("//toolchain/coverage:coverage_instrumented"),
-            Label("//toolchain:kernel_extension"),
-            Label("//toolchain:serialized_diagnostics_file"),
-            Label("//toolchain/coverage:llvm_coverage_map_format"),
-            Label("//toolchain/coverage:gcc_coverage_map_format"),
-            Label("//toolchain/coverage:_coverage_prefix_map_absolute_sources_non_hermetic"),
-            Label("//toolchain/sanitizers:asan"),
-            Label("//toolchain/sanitizers:tsan"),
-            Label("//toolchain/sanitizers:ubsan"),
-            Label("//toolchain:generate_dsym_file"),
-            Label("//toolchain:generate_linkmap"),
-            Label("//toolchain:link_cocoa"),
-            Label("//toolchain:dead_strip"),
-            Label("//toolchain:suppress_warnings"),
-            Label("//toolchain:treat_warnings_as_errors"),
-            Label("//toolchain:external_include_paths"),
-            Label("//toolchain/pgo:fdo_instrument"),
-            Label("//toolchain/pgo:autofdo"),
-            Label("//toolchain/pgo:fdo_optimize"),
             Label("@apple_support_toolchain_env//:off_by_default_layering_check_known_features"),
         ] + extra_known_features + [
             Label("//toolchain:extra_known_features"),
@@ -228,6 +205,10 @@ def cc_toolchain(
             ],
             "//conditions:default": [],
         }),
+        set_initial_feature_state = {
+            sysroot_feature: True,
+            Label("//toolchain:extra_enabled_features"): True,
+        } | {feature: True for feature in extra_enabled_features},
         legacy_tools = [
             Label("//toolchain:gcov"),
         ],

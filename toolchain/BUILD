@@ -50,7 +50,7 @@ ENABLED_MARKERS = [
     "archive_param_file",
     "module_map_without_extern_module",
     "sanitize_pwd",
-]
+] + (["gcc_quoting_for_param_files"] if bazel_features.cc.fixed_dsym_path_quoting else [])
 
 cc_feature_set(
     name = "_empty_feature_set",
@@ -81,6 +81,7 @@ _LIMITED_COMPILE_ACTIONS = [
     cc_feature(
         name = name,
         feature_name = name,
+        initially_enabled = name in ENABLED_MARKERS,
     )
     for name in MARKER_FEATURES
 ]
@@ -88,32 +89,12 @@ _LIMITED_COMPILE_ACTIONS = [
 cc_feature(
     name = "supports_pic",
     feature_name = "supports_pic",
+    initially_enabled = True,
 )
-
-# The upstream soname feature set already provides set_soname on Linux.
-cc_feature(
-    name = "set_soname",
-    feature_name = "set_soname",
-)
-
-_SET_SONAME_MARKER = select({
-    "@platforms//os:linux": [],
-    "//conditions:default": [":set_soname"],
-})
 
 cc_feature_set(
     name = "_marker_features",
-    all_of = MARKER_FEATURES + _SET_SONAME_MARKER + select({
-        "//configs:apple": [],
-        "//conditions:default": [":supports_pic"],
-    }),
-)
-
-cc_feature_set(
-    name = "_enabled_markers",
-    all_of = ENABLED_MARKERS + _SET_SONAME_MARKER + (
-        ["gcc_quoting_for_param_files"] if bazel_features.cc.fixed_dsym_path_quoting else []
-    ) + select({
+    all_of = MARKER_FEATURES + select({
         "//configs:apple": [],
         "//conditions:default": [":supports_pic"],
     }),
@@ -186,6 +167,7 @@ negatable_feature(
 cc_feature(
     name = "default_compile_flags_feature",
     args = [":default_compile_flags"],
+    initially_enabled = True,
     overrides = "@rules_cc//cc/toolchains/features/legacy:default_compile_flags",
 )
 
@@ -726,6 +708,10 @@ enableable_feature(
         "//configs:apple": ["-dead_strip"],
         "//conditions:default": ["-Wl,--gc-sections"],
     }),
+    initially_enabled = select({
+        ":opt_mode": True,
+        "//conditions:default": False,
+    }),
 )
 
 negatable_feature(
@@ -850,6 +836,7 @@ negatable_feature(
 cc_feature(
     name = "__archiver_flags",
     args = [":archiver_flags"],
+    initially_enabled = True,
     overrides = "@rules_cc//cc/toolchains/features/legacy:archiver_flags",
 )
 
