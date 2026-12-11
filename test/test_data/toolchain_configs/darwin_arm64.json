@@ -2261,35 +2261,6 @@
                       "flag_groups": [
                         {
                           "expand_if_available": null,
-                          "expand_if_equal": {
-                            "name": "libraries_to_link.type",
-                            "type_name": "variable_with_value",
-                            "value": "object_file_group"
-                          },
-                          "expand_if_false": null,
-                          "expand_if_not_available": null,
-                          "expand_if_true": null,
-                          "flag_groups": [
-                            {
-                              "expand_if_available": null,
-                              "expand_if_equal": null,
-                              "expand_if_false": "libraries_to_link.is_whole_archive",
-                              "expand_if_not_available": null,
-                              "expand_if_true": null,
-                              "flag_groups": [],
-                              "flags": [
-                                "-Wl,--start-lib"
-                              ],
-                              "iterate_over": null,
-                              "type_name": "flag_group"
-                            }
-                          ],
-                          "flags": [],
-                          "iterate_over": null,
-                          "type_name": "flag_group"
-                        },
-                        {
-                          "expand_if_available": null,
                           "expand_if_equal": null,
                           "expand_if_false": null,
                           "expand_if_not_available": null,
@@ -2541,35 +2512,6 @@
                               "flag_groups": [],
                               "flags": [
                                 "%{libraries_to_link.path}"
-                              ],
-                              "iterate_over": null,
-                              "type_name": "flag_group"
-                            }
-                          ],
-                          "flags": [],
-                          "iterate_over": null,
-                          "type_name": "flag_group"
-                        },
-                        {
-                          "expand_if_available": null,
-                          "expand_if_equal": {
-                            "name": "libraries_to_link.type",
-                            "type_name": "variable_with_value",
-                            "value": "object_file_group"
-                          },
-                          "expand_if_false": null,
-                          "expand_if_not_available": null,
-                          "expand_if_true": null,
-                          "flag_groups": [
-                            {
-                              "expand_if_available": null,
-                              "expand_if_equal": null,
-                              "expand_if_false": "libraries_to_link.is_whole_archive",
-                              "expand_if_not_available": null,
-                              "expand_if_true": null,
-                              "flag_groups": [],
-                              "flags": [
-                                "-Wl,--end-lib"
                               ],
                               "iterate_over": null,
                               "type_name": "flag_group"
@@ -5164,7 +5106,10 @@
               "expand_if_true": null,
               "flag_groups": [],
               "flags": [
-                "-Wl,-install_name,@rpath/%{runtime_solib_name}"
+                "-Xlinker",
+                "-install_name",
+                "-Xlinker",
+                "@rpath/%{runtime_solib_name}"
               ],
               "iterate_over": null,
               "type_name": "flag_group"

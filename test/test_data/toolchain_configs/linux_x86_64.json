@@ -4991,7 +4991,10 @@
               "expand_if_true": null,
               "flag_groups": [],
               "flags": [
-                "-Wl,-soname,%{runtime_solib_name}"
+                "-Xlinker",
+                "-soname",
+                "-Xlinker",
+                "%{runtime_solib_name}"
               ],
               "iterate_over": null,
               "type_name": "flag_group"

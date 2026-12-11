@@ -1,5 +1,6 @@
 load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
 load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@bazel_skylib//rules:copy_directory.bzl", "copy_directory")
 load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test", "objc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
@@ -157,6 +158,18 @@ cc_binary(
 cc_binary(
     name = "main_cpp",
     srcs = ["main.cc"],
+)
+
+copy_directory(
+    name = "linking_source_tree",
+    testonly = True,
+    src = "source_tree",
+    out = "generated_sources",
+)
+
+cc_test(
+    name = "linking_source_tree_test",
+    srcs = [":linking_source_tree"],
 )
 
 objc_library(

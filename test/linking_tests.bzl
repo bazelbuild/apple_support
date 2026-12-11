@@ -1,5 +1,6 @@
 """Tests for linking behavior."""
 
+load("@bazel_features//:features.bzl", "bazel_features")
 load(
     "//test/rules:action_command_line_test.bzl",
     "make_action_command_line_test_rule",
@@ -608,6 +609,22 @@ def linking_test_suite(name):
         ],
         mnemonic = "CppLink",
         target_under_test = "//test/test_data:cc_test_binary",
+    )
+
+    # The rules_cc implementation marks generated object groups as whole archives.
+    force_load = "-Wl,-force_load," if bazel_features.cc.cc_common_is_in_rules_cc else ""
+    default_test(
+        name = "{}_source_tree_link_args_test".format(name),
+        tags = [name],
+        # Bazel expands the tree artifact to generated_sources/main.o when it
+        # prepares the linker arguments for execution.
+        expected_argv = ["LINKED_BINARY=$(BIN_DIR)/test/linking_source_tree_test {}$(BIN_DIR)/test/_objs/linking_source_tree_test/generated_sources".format(force_load)],
+        not_expected_argv = [
+            "--start-lib",
+            "--end-lib",
+        ],
+        mnemonic = "CppLink",
+        target_under_test = "//test:linking_source_tree_test",
     )
 
     default_test(

@@ -36,4 +36,23 @@ function test_save_temps_with_warnings_as_errors() {
   expect_log '/cc_lib\.s$'
 }
 
+function test_generated_objects_are_each_force_loaded() {
+  local bazel_bin params actual expected
+  (
+    unset TEST_TMPDIR
+    bazel_cmd build --materialize_param_files //test:linking_source_tree_test
+  ) &> "$TEST_log" || fail "Expected the generated-source link to succeed"
+  bazel_bin="$(unset TEST_TMPDIR; bazel_cmd info bazel-bin 2>> "$TEST_log")" || fail "Could not locate Bazel's binary output directory"
+  params="$bazel_bin/test/linking_source_tree_test-0.params"
+  [[ -f "$params" ]] || fail "Expected a linker response file at $params"
+  cat "$params" >> "$TEST_log"
+  if grep -Eq -- '--start-lib|--end-lib' "$params"; then
+    fail "Unexpected archive markers in the linker response file"
+  fi
+
+  actual="$(sed -n 's|bazel-out/[^[:space:]]*/test/_objs/linking_source_tree_test/||p' "$params" | LC_ALL=C sort)"
+  expected=$'-Wl,-force_load,generated_sources/extra.o\n-Wl,-force_load,generated_sources/main.o'
+  assert_equals "$expected" "$actual"
+}
+
 run_suite "toolchain flags tests"
