@@ -25,46 +25,43 @@ def _zip7_data(
 # linked against glibc. Both ship in the same tarball.
 _LINUX_ARM64 = _zip7_data(
     urls = [
-        "https://mirror.bazel.build/www.7-zip.org/a/7z2501-linux-arm64.tar.xz",
-        "https://github.com/ip7z/7zip/releases/download/25.01/7z2501-linux-arm64.tar.xz",
-        "https://www.7-zip.org/a/7z2501-linux-arm64.tar.xz",
+        "https://mirror.bazel.build/github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-arm64.tar.xz",
+        "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-arm64.tar.xz",
     ],
-    integrity = "sha256-OcUUDwLORDZZkwPFmhSfZUyxu8R83BBalCEg10euBA0=",
+    integrity = "sha256-7cxAiqzOd9pSI3KPLs616fbccTuKnfk0rSHip/dWBic=",
     bin_path = "7zzs",
 )
 
 _LINUX_X86_64 = _zip7_data(
     urls = [
-        "https://mirror.bazel.build/www.7-zip.org/a/7z2501-linux-x64.tar.xz",
-        "https://github.com/ip7z/7zip/releases/download/25.01/7z2501-linux-x64.tar.xz",
-        "https://www.7-zip.org/a/7z2501-linux-x64.tar.xz",
+        "https://mirror.bazel.build/github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-x64.tar.xz",
+        "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-x64.tar.xz",
     ],
-    integrity = "sha256-TKO3xvL2eGa5JiKBi1gjPccDZ74vNrSY6wveqqRLU/Q=",
+    integrity = "sha256-K1Oc8GeyrUjhuqUJPbqogYtzVC0SIqD/3p3F8pIupi4=",
     bin_path = "7zzs",
 )
 
 # The macOS archive contains a universal binary.
 _MACOS = _zip7_data(
     urls = [
-        "https://mirror.bazel.build/www.7-zip.org/a/7z2501-mac.tar.xz",
-        "https://github.com/ip7z/7zip/releases/download/25.01/7z2501-mac.tar.xz",
-        "https://www.7-zip.org/a/7z2501-mac.tar.xz",
+        "https://mirror.bazel.build/github.com/ip7z/7zip/releases/download/26.06/7z2606-mac.tar.xz",
+        "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-mac.tar.xz",
     ],
-    integrity = "sha256-Jqp1vCYrsQvwgFYXuVVpwwNcLFkKmffbVcfpYHsmheA=",
+    integrity = "sha256-tvF5ILQkCUBGHayO9ACYkYgaxE0qXq1iXt4uyEchhd0=",
     bin_path = "7zz",
 )
 
 # `7zr.exe` is a reduced 32-bit console build that only understands `.7z`
 # archives (and 7-Zip's own SFX installers). It is used purely to bootstrap the
 # full `7z.exe` + `7z.dll` from the installer below. 7-zip.org serves it
-# unversioned and has already replaced it since this pin was taken, so only
-# versioned URLs are listed here.
+# unversioned and replaces it on each release, so only versioned URLs are
+# listed here.
 _WINDOWS_BOOTSTRAP = _zip7_data(
     urls = [
-        "https://mirror.bazel.build/www.7-zip.org/a/7zr.exe",
-        "https://github.com/ip7z/7zip/releases/download/25.01/7zr.exe",
+        "https://mirror.bazel.build/github.com/ip7z/7zip/releases/download/26.06/7zr.exe",
+        "https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe",
     ],
-    integrity = "sha256-J8vj1YBK0J6Qu8qpFtoNXDsL6UYtDg+2y1S+XtkDCHU=",
+    integrity = "sha256-6A2y2tcVpsWtq+KS0x7VThH06bmco0mCe1BXOxdYkbw=",
     bin_path = "7zr.exe",
 )
 
@@ -84,29 +81,29 @@ ZIP7_SOURCES = {
 ZIP7_EXTRAS = {
     "windows_arm64": _zip7_data(
         urls = [
-            "https://mirror.bazel.build/www.7-zip.org/a/7z2501-arm64.exe",
-            "https://github.com/ip7z/7zip/releases/download/25.01/7z2501-arm64.exe",
-            "https://www.7-zip.org/a/7z2501-arm64.exe",
+            "https://mirror.bazel.build/www.7-zip.org/a/7z2606-arm64.exe",
+            "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-arm64.exe",
+            "https://www.7-zip.org/a/7z2606-arm64.exe",
         ],
-        integrity = "sha256-Y2XHxE4he5wQCeBl2vn5qjdFTmQxW0qqJj9/jwYHVdw=",
+        integrity = "sha256-A2oA1HjvgfS0uF+zew+TTVWDQfP1GqfTbSomRUdA5iU=",
         bin_path = "7z.exe",
     ),
     "windows_i686": _zip7_data(
         urls = [
-            "https://mirror.bazel.build/7-zip.org/a/7z2501.exe",
-            "https://github.com/ip7z/7zip/releases/download/25.01/7z2501.exe",
-            "https://www.7-zip.org/a/7z2501.exe",
+            "https://mirror.bazel.build/www.7-zip.org/a/7z2606.exe",
+            "https://github.com/ip7z/7zip/releases/download/26.06/7z2606.exe",
+            "https://www.7-zip.org/a/7z2606.exe",
         ],
-        integrity = "sha256-uWgx7sWSg4TwVD1rV8H4ApUqDyZo5mKILAp4WitS+zs=",
+        integrity = "sha256-Xjj4DDdS3kOIfnqZrRBmjBS/ZNzJKaY2UQtUYW6n3sc=",
         bin_path = "7z.exe",
     ),
     "windows_x86_64": _zip7_data(
         urls = [
-            "https://mirror.bazel.build/7-zip.org/a/7z2501-x64.exe",
-            "https://github.com/ip7z/7zip/releases/download/25.01/7z2501-x64.exe",
-            "https://www.7-zip.org/a/7z2501-x64.exe",
+            "https://mirror.bazel.build/www.7-zip.org/a/7z2606-x64.exe",
+            "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe",
+            "https://www.7-zip.org/a/7z2606-x64.exe",
         ],
-        integrity = "sha256-eK+iocdzyvPPft9i+FfSqKXaVfsP/12kFgdMDSiytV8=",
+        integrity = "sha256-m2l/ZezC2bAVL17pbXLd5SKngnaQNJ2TB5NdrPQPQuw=",
         bin_path = "7z.exe",
     ),
 }
