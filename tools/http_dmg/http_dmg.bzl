@@ -45,6 +45,10 @@ def _dmg_7z_args():
         # files (e.g. `Applications -> /Applications`). The archive is
         # checksum pinned so this is safe for the archives a user opts into.
         "-snld20",
+        # Match the exclusions below case sensitively. 7-Zip otherwise matches
+        # case insensitively on macOS and Windows, which would make the
+        # extracted files depend on the host.
+        "-ssc",
     ]
 
     # 7-Zip wildcards do not match across `/`, so `*/<name>` only matches an
