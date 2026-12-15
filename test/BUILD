@@ -65,6 +65,21 @@ sh_test(
     data = ["simple_genrule.txt"],
 )
 
+# Toolchain declarations must name constraint values, not their aliases.
+sh_test(
+    name = "toolchain_constraint_aliases_test",
+    size = "small",
+    srcs = ["toolchain_constraint_aliases_test.sh"],
+    args = [
+        "$(rootpath //crosstool:BUILD.toolchains)",
+        "$(rootpaths //configs:platforms)",
+    ],
+    data = [
+        "//configs:platforms",
+        "//crosstool:BUILD.toolchains",
+    ],
+)
+
 build_test(
     name = "touched_test",
     targets = [":touched"],
