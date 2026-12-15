@@ -15,7 +15,7 @@ def negatable_feature(
         custom_args = [],
         visibility = None,
         **kwargs):
-    """Defines a feature that can be enabled or disabled by the user.
+    """Defines a feature that is enabled by default and can be disabled by the user.
 
     Args:
         name: The name of the feature (this is what would be used with `--features=-NAME`)
@@ -53,6 +53,7 @@ def negatable_feature(
         feature_name = None if overrides else name,
         overrides = overrides,
         args = all_args,
+        initially_enabled = True,
         visibility = visibility,
     )
 
@@ -65,13 +66,9 @@ def enableable_feature(
         overrides = None,
         mutually_exclusive = None,
         requires_any_of = [],
+        initially_enabled = False,
         **kwargs):
-    """Defines a feature that can be enabled by the user.
-
-    This produces multiple underlying `cc_feature` targets. The `NAME_wrapper` target must be
-    added in the `enabled_features` of the toolchain in the order you would like the arguments
-    to be applied. The `NAME` feature must be added to the `known_arguments` of the toolchain.
-    If you don't care about argument ordering, don't use this macro.
+    """Defines a feature that is disabled by default and can be enabled by the user.
 
     Args:
         name: The name of the feature (this is what would be used with `--features=NAME`)
@@ -81,16 +78,10 @@ def enableable_feature(
         overrides: The upstream feature that this feature overrides.
         mutually_exclusive: A list of features that cannot be enabled at the same time as this one.
         requires_any_of: A list of features where at least one must be enabled when this feature is enabled.
+        initially_enabled: Whether the feature starts enabled anyway, for example
+            `select()`ed on the compilation mode.
         **kwargs: Additional arguments to pass to cc_args when generating the args target. Ignored if custom_args is provided.
     """
-
-    cc_feature(
-        name = name,
-        feature_name = None if overrides else name,
-        overrides = overrides,
-        mutually_exclusive = mutually_exclusive,
-        requires_any_of = requires_any_of,
-    )
 
     all_args = []
     if custom_args:
@@ -111,8 +102,11 @@ def enableable_feature(
         )
 
     cc_feature(
-        name = name + "_wrapper",
-        feature_name = "__" + name + "_wrapper",
+        name = name,
+        feature_name = None if overrides else name,
+        overrides = overrides,
         args = all_args,
-        requires_any_of = [":" + name],
+        initially_enabled = initially_enabled,
+        mutually_exclusive = mutually_exclusive,
+        requires_any_of = requires_any_of,
     )

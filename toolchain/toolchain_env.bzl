@@ -143,6 +143,7 @@ package(default_visibility = ["//visibility:public"])
 cc_feature(
     name = "copts_from_env",
     feature_name = "__copts_from_env",
+    initially_enabled = True,
     args = [
         ":copts",
         ":conlyopts",
@@ -192,6 +193,7 @@ cc_args(
 cc_feature(
     name = "linkopts_from_env",
     feature_name = "__linkopts_from_env",
+    initially_enabled = True,
     args = [
         ":linkopts",
     ],
