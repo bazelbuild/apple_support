@@ -2,23 +2,23 @@
 
 APPLE_PLATFORMS_CONSTRAINTS = {
     "darwin_arm64": [
-        "@platforms//os:macos",
-        "@platforms//cpu:arm64",
+        "@platforms//os:osx",
+        "@platforms//cpu:aarch64",
         Label("//constraints:device"),
     ],
     "darwin_arm64e": [
-        "@platforms//os:macos",
+        "@platforms//os:osx",
         "@platforms//cpu:arm64e",
         Label("//constraints:device"),
     ],
     "darwin_x86_64": [
-        "@platforms//os:macos",
+        "@platforms//os:osx",
         "@platforms//cpu:x86_64",
         Label("//constraints:device"),
     ],
     "ios_arm64": [
         "@platforms//os:ios",
-        "@platforms//cpu:arm64",
+        "@platforms//cpu:aarch64",
         Label("//constraints:device"),
     ],
     "ios_arm64e": [
@@ -33,12 +33,12 @@ APPLE_PLATFORMS_CONSTRAINTS = {
     ],
     "ios_sim_arm64": [
         "@platforms//os:ios",
-        "@platforms//cpu:arm64",
+        "@platforms//cpu:aarch64",
         Label("//constraints:simulator"),
     ],
     "tvos_arm64": [
         "@platforms//os:tvos",
-        "@platforms//cpu:arm64",
+        "@platforms//cpu:aarch64",
         Label("//constraints:device"),
     ],
     "tvos_x86_64": [
@@ -48,27 +48,27 @@ APPLE_PLATFORMS_CONSTRAINTS = {
     ],
     "tvos_sim_arm64": [
         "@platforms//os:tvos",
-        "@platforms//cpu:arm64",
+        "@platforms//cpu:aarch64",
         Label("//constraints:simulator"),
     ],
     "visionos_arm64": [
         "@platforms//os:visionos",
-        "@platforms//cpu:arm64",
+        "@platforms//cpu:aarch64",
         Label("//constraints:device"),
     ],
     "visionos_sim_arm64": [
         "@platforms//os:visionos",
-        "@platforms//cpu:arm64",
+        "@platforms//cpu:aarch64",
         Label("//constraints:simulator"),
     ],
     "watchos_arm64": [
         "@platforms//os:watchos",
-        "@platforms//cpu:arm64",
+        "@platforms//cpu:aarch64",
         Label("//constraints:simulator"),
     ],
     "watchos_device_arm64": [
         "@platforms//os:watchos",
-        "@platforms//cpu:arm64",
+        "@platforms//cpu:aarch64",
         Label("//constraints:device"),
     ],
     "watchos_device_arm64e": [

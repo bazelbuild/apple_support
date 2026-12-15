@@ -1,17 +1,17 @@
 load("@apple_support//configs:platforms.bzl", "APPLE_PLATFORMS_CONSTRAINTS")
 
-_OSX_DEVELOPER_PLATFORM_CPUS = [
-    "arm64",
-    "x86_64",
-]
+_OSX_DEVELOPER_PLATFORM_CPUS = {
+    "arm64": "@platforms//cpu:aarch64",
+    "x86_64": "@platforms//cpu:x86_64",
+}
 
 [
     toolchain(
         name = "cc-toolchain-" + arch + "-" + cpu,
         exec_compatible_with = [
             # These only execute on macOS.
-            "@platforms//os:macos",
-            "@platforms//cpu:" + cpu,
+            "@platforms//os:osx",
+            cpu_constraint,
         ],
         target_compatible_with = APPLE_PLATFORMS_CONSTRAINTS[arch],
         toolchain = "%{label}".format(arch),
@@ -19,5 +19,5 @@ _OSX_DEVELOPER_PLATFORM_CPUS = [
         visibility = ["//visibility:public"],
     )
     for arch in APPLE_PLATFORMS_CONSTRAINTS.keys()
-    for cpu in _OSX_DEVELOPER_PLATFORM_CPUS
+    for cpu, cpu_constraint in _OSX_DEVELOPER_PLATFORM_CPUS.items()
 ]
