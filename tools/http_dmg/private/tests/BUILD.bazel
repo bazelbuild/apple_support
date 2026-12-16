@@ -1,4 +1,5 @@
 load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+load(":repo_metadata_tests.bzl", "repo_metadata_test_suite")
 
 diff_test(
     name = "firefox_diff_test",
@@ -29,3 +30,5 @@ diff_test(
     file1 = "@http_dmg_test_krita_strip_prefix//:info_plist",
     file2 = "krita_info.plist",
 )
+
+repo_metadata_test_suite(name = "repo_metadata_tests")
