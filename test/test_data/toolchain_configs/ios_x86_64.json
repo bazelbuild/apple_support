@@ -591,7 +591,6 @@
     "archive_param_file",
     "module_map_without_extern_module",
     "sanitize_pwd",
-    "set_soname",
     "gcc_quoting_for_param_files",
     "module_maps",
     "strip_flags_feature",
@@ -656,7 +655,7 @@
     "compiler_input_flags",
     "compiler_output_flags",
     "linker_param_file",
-    "set_install_name",
+    "set_soname",
     "__suppress_warnings_wrapper",
     "__treat_warnings_as_errors_wrapper",
     "no_warn_duplicate_libraries",
@@ -710,16 +709,6 @@
       "flag_sets": [],
       "implies": [],
       "name": "sanitize_pwd",
-      "provides": [],
-      "requires": [],
-      "type_name": "feature"
-    },
-    {
-      "enabled": true,
-      "env_sets": [],
-      "flag_sets": [],
-      "implies": [],
-      "name": "set_soname",
       "provides": [],
       "requires": [],
       "type_name": "feature"
@@ -5127,7 +5116,7 @@
         }
       ],
       "implies": [],
-      "name": "set_install_name",
+      "name": "set_soname",
       "provides": [],
       "requires": [],
       "type_name": "feature"

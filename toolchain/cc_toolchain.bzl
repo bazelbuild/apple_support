@@ -178,7 +178,7 @@ def cc_toolchain(
             Label("@rules_cc//cc/toolchains/args/compiler_input_flags:feature"),
             Label("@rules_cc//cc/toolchains/args/compiler_output_flags:feature"),
             Label("@rules_cc//cc/toolchains/args/linker_param_file:feature"),
-            Label("@rules_cc//cc/toolchains/args/soname_flags:feature"),
+            Label("@rules_cc//cc/toolchains/args/soname_flags:set_soname_feature"),
             Label("//toolchain:suppress_warnings_wrapper"),
             Label("//toolchain:treat_warnings_as_errors_wrapper"),
         ] + (select({

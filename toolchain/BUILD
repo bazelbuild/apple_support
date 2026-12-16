@@ -90,20 +90,9 @@ cc_feature(
     feature_name = "supports_pic",
 )
 
-# The upstream soname feature set already provides set_soname on Linux.
-cc_feature(
-    name = "set_soname",
-    feature_name = "set_soname",
-)
-
-_SET_SONAME_MARKER = select({
-    "@platforms//os:linux": [],
-    "//conditions:default": [":set_soname"],
-})
-
 cc_feature_set(
     name = "_marker_features",
-    all_of = MARKER_FEATURES + _SET_SONAME_MARKER + select({
+    all_of = MARKER_FEATURES + select({
         "//configs:apple": [],
         "//conditions:default": [":supports_pic"],
     }),
@@ -111,7 +100,7 @@ cc_feature_set(
 
 cc_feature_set(
     name = "_enabled_markers",
-    all_of = ENABLED_MARKERS + _SET_SONAME_MARKER + (
+    all_of = ENABLED_MARKERS + (
         ["gcc_quoting_for_param_files"] if bazel_features.cc.fixed_dsym_path_quoting else []
     ) + select({
         "//configs:apple": [],
