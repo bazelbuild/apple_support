@@ -62,6 +62,7 @@ use_repo(
     "http_dmg_test_firefox_strip_prefix",
     "http_dmg_test_krita",
     "http_dmg_test_krita_strip_prefix",
+    "http_dmg_test_zip7_macos",
 )
 
 register_toolchains(
