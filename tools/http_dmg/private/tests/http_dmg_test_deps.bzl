@@ -1,6 +1,7 @@
 """Bzlmod module extensions that are only used for tests"""
 
 load("//tools/http_dmg:http_dmg.bzl", "http_dmg")
+load("//tools/http_dmg/private:zip7.bzl", "ZIP7_SOURCES")
 
 _BUILD_FILE_CONTENT = """\
 alias(
@@ -9,6 +10,24 @@ alias(
     visibility = ["//visibility:public"],
 )
 """
+
+def _zip7_macos_binaries_impl(repository_ctx):
+    binaries = []
+    for host, source in ZIP7_SOURCES.items():
+        if not host.startswith("macos_"):
+            continue
+        repository_ctx.download_and_extract(
+            url = source.urls,
+            output = host,
+            integrity = source.integrity,
+        )
+        binaries.append("{}/{}".format(host, source.bin_path))
+    repository_ctx.file("BUILD.bazel", "exports_files({})\n".format(repr(binaries)))
+
+_zip7_macos_binaries = repository_rule(
+    implementation = _zip7_macos_binaries_impl,
+    doc = "Downloads the 7-Zip binary of every macOS host in `ZIP7_SOURCES`.",
+)
 
 def http_dmg_test_deps():
     """Download test dependencies for the `http_dmg` repository rule
@@ -77,10 +96,15 @@ def http_dmg_test_deps():
         ),
     )
 
+    _zip7_macos_binaries(
+        name = "http_dmg_test_zip7_macos",
+    )
+
     return [
         "http_dmg_test_firefox",
         "http_dmg_test_firefox_patched",
         "http_dmg_test_firefox_strip_prefix",
         "http_dmg_test_krita",
         "http_dmg_test_krita_strip_prefix",
+        "http_dmg_test_zip7_macos",
     ]
