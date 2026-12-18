@@ -1,6 +1,7 @@
 load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
 load("@bazel_skylib//rules:build_test.bzl", "build_test")
 load("@bazel_skylib//rules:copy_directory.bzl", "copy_directory")
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
 load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test", "objc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
@@ -94,6 +95,7 @@ bzl_library(
         "//xcode:xcode_config",
         "//xcode:xcode_version",
         "//xcode:xcode_version_at_least",
+        "//xcode/private:execute_concurrently",
         "//xcode/private:providers",
         "@bazel_skylib//lib:unittest",
     ],
@@ -262,4 +264,18 @@ xcode_config(
     name = "empty_xcode_config",
     tags = ["manual"],  # TODO: Remove when we drop 7.x
     versions = [],
+)
+
+# execute_concurrently gives each command the result repository_ctx.execute
+# would have, including a failure and a timeout.
+diff_test(
+    name = "execute_concurrently_test",
+    file1 = "@execute_concurrently_test//:concurrent.json",
+    file2 = "execute_concurrently_test.golden.json",
+)
+
+diff_test(
+    name = "execute_concurrently_serial_test",
+    file1 = "@execute_concurrently_test//:serial.json",
+    file2 = "execute_concurrently_test.golden.json",
 )

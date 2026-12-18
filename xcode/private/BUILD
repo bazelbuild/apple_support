@@ -110,6 +110,11 @@ xcode_sdk_variant(
 )
 
 bzl_library(
+    name = "execute_concurrently",
+    srcs = ["execute_concurrently.bzl"],
+)
+
+bzl_library(
     name = "providers",
     srcs = ["providers.bzl"],
 )
