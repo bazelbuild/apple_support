@@ -17,6 +17,8 @@
    installed on the local host.
 """
 
+load("//xcode/private:execute_concurrently.bzl", "execute_concurrently")
+
 OSX_EXECUTE_TIMEOUT = 600
 
 def _watch_xcode_version_files(repository_ctx, developer_dir):
@@ -85,19 +87,27 @@ def _search_sdk_output(output, sdkname):
     """Returns the SDK version given xcodebuild stdout and an sdkname."""
     return _search_string(output, "(%s" % sdkname, ")")
 
-def _xcode_version_output(repository_ctx, name, version, aliases, developer_dir, timeout):
+def _xcodebuild(repository_ctx, developer_dir):
+    """Returns the arguments that run the xcodebuild of the Xcode at developer_dir.
+
+    `xcrun xcodebuild` with DEVELOPER_DIR set runs
+    developer_dir/usr/bin/xcodebuild, but xcrun first looks the tool up, which
+    takes about a second for a developer dir that is not in its cache yet, as on
+    a fresh CI machine. Without that file xcrun is still used, so a broken Xcode
+    reports the same error as before.
+    """
+    xcodebuild = repository_ctx.path(developer_dir + "/usr/bin/xcodebuild")
+    if xcodebuild.exists:
+        return [str(xcodebuild)]
+    return ["/usr/bin/xcrun", "xcodebuild"]
+
+def _xcode_version_output(name, version, aliases, developer_dir, xcodebuild_result):
     """Returns a string containing an xcode_version build target."""
     build_contents = ""
     decorated_aliases = []
     error_msg = ""
     for alias in aliases:
         decorated_aliases.append("'%s'" % alias)
-    repository_ctx.report_progress("Fetching SDK information for Xcode %s" % version)
-    xcodebuild_result = repository_ctx.execute(
-        ["/usr/bin/xcrun", "xcodebuild", "-version", "-sdk"],
-        timeout,
-        {"DEVELOPER_DIR": developer_dir},
-    )
     if (xcodebuild_result.return_code != 0):
         error_msg = (
             "Invoking xcodebuild failed, developer dir: {devdir} ," +
@@ -244,22 +254,12 @@ def run_xcode_locator(repository_ctx, xcode_locator_src_label):
 
 def _darwin_build_file(repository_ctx):
     """Evaluates local system state to create xcode_config and xcode_version targets."""
-    repository_ctx.report_progress("Fetching the default Xcode version")
     env = repository_ctx.os.environ
 
     if "BAZEL_OSX_EXECUTE_TIMEOUT" in env:
         timeout = int(env["BAZEL_OSX_EXECUTE_TIMEOUT"])
     else:
         timeout = OSX_EXECUTE_TIMEOUT
-
-    xcodebuild_result = repository_ctx.execute([
-        "/usr/bin/env",
-        "-i",
-        "DEVELOPER_DIR={}".format(env.get("DEVELOPER_DIR", default = "")),
-        "/usr/bin/xcrun",
-        "xcodebuild",
-        "-version",
-    ], timeout)
 
     (toolchains, xcodeloc_err) = run_xcode_locator(
         repository_ctx,
@@ -271,6 +271,29 @@ def _darwin_build_file(repository_ctx):
 
     if not toolchains:
         return VERSION_CONFIG_STUB
+
+    # Each xcodebuild query takes seconds, mostly to start up, so query the
+    # default Xcode and every installed Xcode at the same time.
+    repository_ctx.report_progress(
+        "Fetching the default Xcode version and SDK information for %d Xcodes" % len(toolchains),
+    )
+    default_query = ([
+        "/usr/bin/env",
+        "-i",
+        "DEVELOPER_DIR={}".format(env.get("DEVELOPER_DIR", default = "")),
+        "/usr/bin/xcrun",
+        "xcodebuild",
+        "-version",
+    ], {})
+    sdk_queries = [
+        (
+            _xcodebuild(repository_ctx, toolchain.developer_dir) + ["-version", "-sdk"],
+            {"DEVELOPER_DIR": toolchain.developer_dir},
+        )
+        for toolchain in toolchains
+    ]
+    query_results = execute_concurrently(repository_ctx, [default_query] + sdk_queries, timeout)
+    xcodebuild_result = query_results[0]
 
     default_xcode_version = ""
     default_xcode_build_version = ""
@@ -293,18 +316,17 @@ load("@apple_support//xcode:xcode_version.bzl", "xcode_version")
         for toolchain in toolchains
     ])
 
-    for toolchain in toolchains:
+    for toolchain, sdk_result in zip(toolchains, query_results[1:]):
         version = toolchain.version
         aliases = toolchain.aliases
         developer_dir = toolchain.developer_dir
         target_name = "version%s" % version.replace(".", "_")
         buildcontents += _xcode_version_output(
-            repository_ctx,
             target_name,
             version,
             aliases,
             developer_dir,
-            timeout,
+            sdk_result,
         )
         target_label = "':%s'" % target_name
         target_names.append(target_label)
