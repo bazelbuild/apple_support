@@ -1,12 +1,16 @@
 """Tests for compilation behavior."""
 
 load("@bazel_features//:features.bzl", "bazel_features")
+load("@bazel_skylib//lib:unittest.bzl", "analysistest", "asserts")
+load("@rules_cc//cc:action_names.bzl", "ACTION_NAMES")
+load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
 load("@rules_cc//cc/toolchains:args.bzl", "cc_args")
 load("@rules_cc//cc/toolchains:feature.bzl", "cc_feature")
 load(
     "//test/rules:action_command_line_test.bzl",
     "make_action_command_line_test_rule",
 )
+load(":cc_toolchain_forwarder.bzl", "CcWrapperInfo")
 
 default_test = make_action_command_line_test_rule()
 
@@ -84,12 +88,35 @@ save_temps_test = make_action_command_line_test_rule(
     },
 )
 
-empty_xcodes_test = make_action_command_line_test_rule(
-    config_settings = {
-        "//command_line_option:xcode_version_config": str(Label(
-            "//test:empty_xcode_config",
-        )),
-    },
+_EMPTY_XCODE_CONFIG = {
+    "//command_line_option:xcode_version_config": str(Label("//test:empty_xcode_config")),
+    str(Label("//xcode:starlark_version_config")): str(Label("//test:empty_xcode_config")),
+}
+
+empty_xcodes_test = make_action_command_line_test_rule(config_settings = _EMPTY_XCODE_CONFIG)
+
+def _clt_compile_env_test_impl(ctx):
+    env = analysistest.begin(ctx)
+    cc_toolchain = analysistest.target_under_test(env)[CcWrapperInfo].provider
+    features = cc_common.configure_features(ctx = ctx, cc_toolchain = cc_toolchain)
+    compile_env = cc_common.get_environment_variables(
+        feature_configuration = features,
+        action_name = ACTION_NAMES.cpp_compile,
+        variables = cc_common.create_compile_variables(
+            feature_configuration = features,
+            cc_toolchain = cc_toolchain,
+        ),
+    )
+    for variable, value in ctx.attr._clt_toolchain[platform_common.ToolchainInfo].env.items():
+        asserts.equals(env, value, compile_env.get(variable), variable)
+    asserts.false(env, "XCODE_VERSION_OVERRIDE" in compile_env)
+    return analysistest.end(env)
+
+_clt_compile_env_test = analysistest.make(
+    _clt_compile_env_test_impl,
+    attrs = {"_clt_toolchain": attr.label(default = "@apple_support_clt_env//:genrule_toolchain")},
+    fragments = ["cpp"],
+    config_settings = _EMPTY_XCODE_CONFIG,
 )
 
 disable_ns_block_assertions_feature_test = make_action_command_line_test_rule(
@@ -254,6 +281,11 @@ def compiling_test_suite(name):
     )
 
     if bazel_features.apple.xcode_config_migrated:
+        _clt_compile_env_test(
+            name = "{}_clt_env_test".format(name),
+            tags = [name, "requires_rules_based_toolchain"],
+            target_under_test = "//test:default_cc_toolchain_forwarder",
+        )
         empty_xcodes_test(
             name = "{}_empty_xcodes_target_test".format(name),
             tags = [name],

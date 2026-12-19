@@ -72,3 +72,7 @@ register_toolchains(
 toolchain_env = use_repo_rule("//toolchain:toolchain_env.bzl", "toolchain_env")
 
 toolchain_env(name = "apple_support_toolchain_env")
+
+clt_env = use_repo_rule("//toolchain:clt_env.bzl", "clt_env")
+
+clt_env(name = "apple_support_clt_env")

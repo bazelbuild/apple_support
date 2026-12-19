@@ -18,11 +18,12 @@ load("//lib:apple_support.bzl", "apple_support")
 
 _APPLE_GENRULE_TOOLCHAIN_TYPE = Label("//rules/private:apple_genrule_toolchain_type")
 
-def _apple_genrule_toolchain_impl(_ctx):
-    return [platform_common.ToolchainInfo()]
+def _apple_genrule_toolchain_impl(ctx):
+    return [platform_common.ToolchainInfo(env = ctx.attr.env)]
 
 apple_genrule_toolchain = rule(
     implementation = _apple_genrule_toolchain_impl,
+    attrs = {"env": attr.string_dict()},
 )
 
 def _compute_make_variables(
@@ -60,10 +61,13 @@ def _apple_genrule_impl(ctx):
     resolved_srcs = depset(transitive = [dep[DefaultInfo].files for dep in ctx.attr.srcs])
     label_dict = {dep.label: dep[DefaultInfo].files.to_list() for dep in ctx.attr.srcs}
 
+    env = ctx.configuration.default_shell_env
     execution_requirements = {}
     xcode_config = None
     apple_platform_info = None
-    if ctx.toolchains[_APPLE_GENRULE_TOOLCHAIN_TYPE] != None:
+    macos_toolchain = ctx.toolchains[_APPLE_GENRULE_TOOLCHAIN_TYPE]
+    if macos_toolchain != None:
+        env = env | macos_toolchain.env
         xcode_config = ctx.attr._xcode_config[apple_common.XcodeVersionConfig]
         execution_requirements.update(xcode_config.execution_info())
         apple_platform_info = apple_support.platform_info_from_rule_ctx(
@@ -96,13 +100,14 @@ def _apple_genrule_impl(ctx):
         arguments = argv[1:],
         inputs = depset(resolved_inputs + [ctx.file._genrule_setup], transitive = [resolved_srcs]),
         outputs = files_to_build,
-        env = ctx.configuration.default_shell_env,
+        env = env,
         use_default_shell_env = True,
         execution_requirements = execution_requirements,
         progress_message = "%s %s" % (message, ctx.label),
         mnemonic = "Genrule",
     )
-    if xcode_config != None:
+
+    if xcode_config and xcode_config.xcode_version():
         apple_support.run(
             actions = ctx.actions,
             xcode_config = xcode_config,
