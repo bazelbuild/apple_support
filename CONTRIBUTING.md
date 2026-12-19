@@ -15,6 +15,16 @@ You generally only need to submit a CLA once, so if you've already submitted one
 (even if it was for a different project), you probably don't need to do it
 again.
 
+### AI-Assisted Contributions
+
+We follow Bazel's [guidelines for AI-assisted contributions](https://bazel.build/contribute/ai-assisted-contributions), and we ask that you do as well. To summarize:
+
+- **Understand and Own the Changes**: You are fully accountable for any work you submit to this project, AI-assisted or otherwise. You must understand the contents thoroughly, the architectural and testing decisions, and any performance trade-offs. You should self-review prior to submission.
+- **Write for Humans**: Pull request descriptions and code review threads are records for the future, and are a form of communication with both maintainers and future users. Keep descriptions concise and focused on motivations and impact, rather than simply what has changed. Avoid automated responses in discussions or code review.
+- **Complexity is not free**: The cost to maintainers of carrying code is not zero. Use your best judgement in whether or not a changeset is sensible and solves a real problem, irrespective of how simple the solution was to generate with an LLM.
+
+Maintainers reserve the right to close or modify an open pull request or issue for any reason, including failure to adhere to these guidelines.
+
 ## Setting up your development environment
 
 To enforce a consistent code style through our code base, we use `buildifier`
@@ -30,5 +40,5 @@ correctly and that there are no lint issues.
 
 ## Community Guidelines
 
-This project follows [Google's Open Source Community
-Guidelines](https://opensource.google.com/conduct/).
+We expect everyone who interacts with this project to follow [Google's Open
+Source Community Guidelines](https://opensource.google.com/conduct/).
