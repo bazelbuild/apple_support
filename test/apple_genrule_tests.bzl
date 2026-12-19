@@ -27,24 +27,32 @@ def _apple_genrule_platform_test_impl(ctx):
     if not action:
         return analysistest.end(env)
 
+    expect_xcode = ctx.attr.macos_execution and not ctx.attr.clt_toolchain
     for variable in [
         "APPLE_SDK_PLATFORM",
         "APPLE_SDK_VERSION_OVERRIDE",
         "XCODE_VERSION_OVERRIDE",
     ]:
-        asserts.equals(env, ctx.attr.macos_execution, variable in action.env, variable)
+        asserts.equals(env, expect_xcode, variable in action.env, variable)
+    if ctx.attr.clt_toolchain:
+        for variable, value in ctx.attr.clt_toolchain[platform_common.ToolchainInfo].env.items():
+            asserts.equals(env, value, action.env.get(variable), variable)
+    else:
+        for variable in ["APPLE_CLT_CLANG_VERSION", "APPLE_CLT_SDK_VERSION"]:
+            asserts.false(env, variable in action.env, variable)
 
     return analysistest.end(env)
 
-def _make_platform_test(target_platform, macos_available = True):
+def _make_platform_test(target_platform, macos_available = True, clt = False):
     execution_platforms = [str(Label("//test:apple_genrule_linux_platform"))]
     if macos_available:
         execution_platforms.append(str(Label("//test:apple_genrule_macos_platform")))
+    config = str(Label("//test:empty_xcode_config" if clt else "//test:apple_genrule_xcode_config"))
     config_settings = {
         "//command_line_option:platforms": str(Label(target_platform)),
         "//command_line_option:extra_execution_platforms": execution_platforms,
-        "//command_line_option:xcode_version_config": str(Label("//test:apple_genrule_xcode_config")),
-        str(Label("//xcode:starlark_version_config")): str(Label("//test:apple_genrule_xcode_config")),
+        "//command_line_option:xcode_version_config": config,
+        str(Label("//xcode:starlark_version_config")): config,
     }
     if not macos_available:
         # Bazel also considers the host platform for execution. Replace it so
@@ -54,6 +62,7 @@ def _make_platform_test(target_platform, macos_available = True):
     return analysistest.make(
         _apple_genrule_platform_test_impl,
         attrs = {
+            "clt_toolchain": attr.label(default = "@apple_support_clt_env//:genrule_toolchain" if clt else None),
             "macos_execution": attr.bool(),
         },
         config_settings = config_settings,
@@ -62,6 +71,7 @@ def _make_platform_test(target_platform, macos_available = True):
 _linux_target_test = _make_platform_test("//test:apple_genrule_linux_platform")
 _macos_target_test = _make_platform_test("//platforms:darwin_arm64")
 _linux_only_test = _make_platform_test("//test:apple_genrule_linux_platform", macos_available = False)
+_clt_test = _make_platform_test("//platforms:darwin_arm64", clt = True)
 
 def apple_genrule_test_suite(name):
     """Tests Linux and macOS execution independently of the target platform.
@@ -142,6 +152,15 @@ def apple_genrule_test_suite(name):
         _macos_target_test(
             name = test_name,
             target_under_test = target,
+            macos_execution = True,
+        )
+        tests.append(test_name)
+
+    if bazel_features.apple.xcode_config_migrated:
+        test_name = name + "_modulemap_clt_test"
+        _clt_test(
+            name = test_name,
+            target_under_test = "//crosstool:generate_layering_check_modulemap",
             macos_execution = True,
         )
         tests.append(test_name)

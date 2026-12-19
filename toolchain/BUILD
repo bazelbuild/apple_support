@@ -297,14 +297,9 @@ enableable_feature(
     requires_not_none = "@rules_cc//cc/toolchains/variables:serialized_diagnostics_file",
 )
 
-cc_args(
+alias(
     name = "clt_env",
-    actions = ["@rules_cc//cc/toolchains/actions:all_actions"],
-    env = {
-        "DEVELOPER_DIR": "/Library/Developer/CommandLineTools",
-        "SDKROOT": "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
-        "ZERO_AR_DATE": "1",
-    },
+    actual = "@apple_support_clt_env//:clt_env",
 )
 
 cc_args(
