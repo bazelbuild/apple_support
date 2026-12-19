@@ -39,11 +39,11 @@ a need. These versions roughly correspond to the versions of the
 separate Xcode Command Line Tools releases, but those are not versioned
 in the same way.
 
-| Xcode release | Minimum supported rules version | Final supported rules version|
-|:-------------------:|:-------------------:|:-------------------------:|
-| 27.x | unknown | current |
-| 26.x | unknown | current |
-| 16.x | unknown | current |
+| Xcode release | Minimum supported rules version | Final supported rules version |
+| :-----------: | :-----------------------------: | :---------------------------: |
+|     27.x      |             unknown             |            current            |
+|     26.x      |             unknown             |            current            |
+|     16.x      |             unknown             |            current            |
 
 ### Bazel 7+ Setup
 
@@ -74,3 +74,7 @@ toolchain works. Here are some of the more commonly useful ones:
   setup performance.
 
 [rules_apple]: https://github.com/bazelbuild/rules_apple
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md)
