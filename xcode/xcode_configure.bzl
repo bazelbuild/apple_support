@@ -139,10 +139,23 @@ detected_xcodes(name = 'detected_xcodes')
 xcode_config(name = 'host_xcodes')
 """
 
-def run_xcode_locator(repository_ctx, xcode_locator_src_label):
-    """Generates xcode-locator from source and runs it.
+def _shipped_xcode_locator(repository_ctx, xcode_locator_src_label):
+    """Returns the path of the xcode-locator that Bazel runs itself, or None.
 
-    Builds xcode-locator in the current repository directory.
+    Bazel for macOS is released with an xcode-locator built from the source in
+    @bazel_tools. It is in Bazel's install directory, next to embedded_tools,
+    the directory that is @bazel_tools.
+    """
+    if xcode_locator_src_label.repo_name != "bazel_tools":
+        return None
+    embedded_tools = repository_ctx.path(xcode_locator_src_label).realpath.dirname.dirname.dirname
+    locator = embedded_tools.dirname.get_child("xcode-locator")
+    return locator if locator.exists else None
+
+def run_xcode_locator(repository_ctx, xcode_locator_src_label):
+    """Copies Bazel's xcode-locator, or builds it from source, and runs it.
+
+    Puts xcode-locator-bin in the current repository directory.
     Returns the standard output of running xcode-locator with -v, which will
     return information about locally installed Xcode toolchains and the versions
     they are associated with.
@@ -175,7 +188,9 @@ def run_xcode_locator(repository_ctx, xcode_locator_src_label):
     else:
         timeout = OSX_EXECUTE_TIMEOUT
 
-    xcrun_result = repository_ctx.execute([
+    # Compiling takes seconds, most of them in xcrun's search for the SDK and clang.
+    shipped_locator = _shipped_xcode_locator(repository_ctx, xcode_locator_src_label)
+    xcrun_result = repository_ctx.execute(["/bin/cp", shipped_locator, "xcode-locator-bin"] if shipped_locator else [
         "/usr/bin/env",
         "-i",
         "DEVELOPER_DIR={}".format(env.get("DEVELOPER_DIR", default = "")),
