@@ -4,8 +4,8 @@ load(
     "@bazel_tools//tools/build_defs/repo:utils.bzl",
     "get_auth",
     "patch",
-    "update_attrs",
 )
+load("//tools/http_dmg/private:repo_metadata.bzl", "http_dmg_repo_metadata")
 load(
     "//tools/http_dmg/private:zip7.bzl",
     "zip7_download",
@@ -186,17 +186,11 @@ def _http_dmg_impl(repository_ctx):
         patch_args = ["-p{}".format(repository_ctx.attr.patch_strip)] + repository_ctx.attr.patch_args,
     )
 
-    # Return reproducibility attributes
-    overrides = {}
-    if not repository_ctx.attr.sha256:
-        overrides["integrity"] = download_results.integrity
-
-    repro_attrs = update_attrs(repository_ctx.attr, _ATTRS.keys(), overrides)
-
-    # TODO: Delete the fallback once we drop 7.x
-    if hasattr(repository_ctx, "repo_metadata"):
-        return repository_ctx.repo_metadata(attrs_for_reproducibility = repro_attrs)
-    return repro_attrs
+    return http_dmg_repo_metadata(
+        repository_ctx,
+        _ATTRS.keys(),
+        download_results.integrity,
+    )
 
 def _get_source_urls(repository_ctx):
     """Returns the urls provided via the `url` and `urls` attributes."""
