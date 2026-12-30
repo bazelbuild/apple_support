@@ -118,11 +118,12 @@ string_flag(
 )
 
 bzl_library(
-    name = "providers",
-    srcs = ["providers.bzl"],
+    name = "xcode_configure",
+    srcs = ["xcode_configure.bzl"],
+    deps = ["//xcode/private:execute_concurrently"],
 )
 
 bzl_library(
-    name = "xcode_configure",
-    srcs = ["xcode_configure.bzl"],
+    name = "providers",
+    srcs = ["providers.bzl"],
 )

@@ -1,0 +1,25 @@
+[
+	{
+		"return_code": 0,
+		"stderr": "",
+		"stdout": "it's|a b|$(echo x)||it's \"$(echo x)\" `echo x` $HOME"
+	},
+	{
+		"return_code": 3,
+		"stderr": "err\n",
+		"stdout": "out\n"
+	},
+	{
+		"return_code": 0,
+		"stderr": "",
+		"stdout": "waited\n"
+	},
+	{
+		"return_code": 0,
+		"stderr": "",
+		"stdout": ""
+	},
+	{
+		"timed_out": true
+	}
+]

@@ -72,3 +72,10 @@ register_toolchains(
 toolchain_env = use_repo_rule("//toolchain:toolchain_env.bzl", "toolchain_env")
 
 toolchain_env(name = "apple_support_toolchain_env")
+
+execute_concurrently_test_repo = use_repo_rule("//test:execute_concurrently_test.bzl", "execute_concurrently_test_repo")
+
+execute_concurrently_test_repo(
+    name = "execute_concurrently_test",
+    dev_dependency = True,
+)
