@@ -8,6 +8,7 @@
       "tools": [
         {
           "execution_requirements": [
+            "supports-path-mapping",
             "requires-darwin",
             "supports-xcode-requirements-set"
           ],
@@ -72,6 +73,7 @@
       "tools": [
         {
           "execution_requirements": [
+            "supports-path-mapping",
             "requires-darwin",
             "supports-xcode-requirements-set"
           ],
@@ -95,6 +97,7 @@
       "tools": [
         {
           "execution_requirements": [
+            "supports-path-mapping",
             "requires-darwin",
             "supports-xcode-requirements-set"
           ],
@@ -187,6 +190,7 @@
       "tools": [
         {
           "execution_requirements": [
+            "supports-path-mapping",
             "requires-darwin",
             "supports-xcode-requirements-set"
           ],
@@ -251,6 +255,7 @@
       "tools": [
         {
           "execution_requirements": [
+            "supports-path-mapping",
             "requires-darwin",
             "supports-xcode-requirements-set"
           ],
@@ -407,6 +412,7 @@
       "tools": [
         {
           "execution_requirements": [
+            "supports-path-mapping",
             "requires-darwin",
             "supports-xcode-requirements-set"
           ],
@@ -471,6 +477,7 @@
       "tools": [
         {
           "execution_requirements": [
+            "supports-path-mapping",
             "requires-darwin",
             "supports-xcode-requirements-set"
           ],
@@ -540,6 +547,7 @@
       "tools": [
         {
           "execution_requirements": [
+            "supports-path-mapping",
             "requires-darwin",
             "supports-xcode-requirements-set"
           ],
