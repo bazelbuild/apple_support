@@ -1,4 +1,5 @@
 load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 diff_test(
     name = "firefox_diff_test",
@@ -28,4 +29,26 @@ diff_test(
     name = "krita_strip_prefix_diff_test",
     file1 = "@http_dmg_test_krita_strip_prefix//:info_plist",
     file2 = "krita_info.plist",
+)
+
+# Each macOS host must get a 7-Zip binary it can run.
+sh_test(
+    name = "zip7_macos_arch_test",
+    size = "small",
+    srcs = ["zip7_macos_arch_test.sh"],
+    args = [
+        "$(rootpath @http_dmg_test_zip7_macos//:macos_arm64/7zz)",
+        "arm64",
+        "$(rootpath @http_dmg_test_zip7_macos//:macos_x86_64/7zz)",
+        "x86_64",
+    ],
+    data = [
+        "@http_dmg_test_zip7_macos//:macos_arm64/7zz",
+        "@http_dmg_test_zip7_macos//:macos_x86_64/7zz",
+    ],
+    # Reads its data through the runfiles tree, which Windows lacks by default.
+    target_compatible_with = select({
+        "@platforms//os:windows": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
 )

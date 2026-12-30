@@ -41,13 +41,23 @@ _LINUX_X86_64 = _zip7_data(
     bin_path = "7zzs",
 )
 
-# The macOS archive contains a universal binary.
-_MACOS = _zip7_data(
+# The macOS archives contain single-architecture binaries: `mac` is arm64 and
+# `mac-x64` is x86_64.
+_MACOS_ARM64 = _zip7_data(
     urls = [
         "https://mirror.bazel.build/github.com/ip7z/7zip/releases/download/26.06/7z2606-mac.tar.xz",
         "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-mac.tar.xz",
     ],
     integrity = "sha256-tvF5ILQkCUBGHayO9ACYkYgaxE0qXq1iXt4uyEchhd0=",
+    bin_path = "7zz",
+)
+
+_MACOS_X86_64 = _zip7_data(
+    urls = [
+        "https://mirror.bazel.build/github.com/ip7z/7zip/releases/download/26.06/7z2606-mac-x64.tar.xz",
+        "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-mac-x64.tar.xz",
+    ],
+    integrity = "sha256-OvaLEkBS2n/CokbJawvqami/7jibqniPTOrRoTNEVYY=",
     bin_path = "7zz",
 )
 
@@ -68,8 +78,8 @@ _WINDOWS_BOOTSTRAP = _zip7_data(
 ZIP7_SOURCES = {
     "linux_arm64": _LINUX_ARM64,
     "linux_x86_64": _LINUX_X86_64,
-    "macos_arm64": _MACOS,
-    "macos_x86_64": _MACOS,
+    "macos_arm64": _MACOS_ARM64,
+    "macos_x86_64": _MACOS_X86_64,
     "windows_arm64": _WINDOWS_BOOTSTRAP,
     "windows_i686": _WINDOWS_BOOTSTRAP,
     "windows_x86_64": _WINDOWS_BOOTSTRAP,
