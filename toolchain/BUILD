@@ -828,9 +828,9 @@ cc_make_variable(
 negatable_feature(
     name = "__layering_check_modulemap",
     actions = ["@rules_cc//cc/toolchains/actions:compile_actions"],
-    data = ["//crosstool:generate_layering_check_modulemap"],
+    data = ["//crosstool:exec_layering_check_modulemap"],
     env = {"APPLE_SUPPORT_MODULEMAP": "{modulemap}"},
-    format = {"modulemap": "//crosstool:generate_layering_check_modulemap"},
+    format = {"modulemap": "//crosstool:exec_layering_check_modulemap"},
     requires_any_of = ["@rules_cc//cc/toolchains/args/layering_check"],
     visibility = ["//visibility:public"],  # Referenced through the optional enabling of layering_check
 )

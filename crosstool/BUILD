@@ -16,7 +16,8 @@ apple_genrule(
     tools = ["generate-modulemap.sh"],
 )
 
-# TODO: Remove when we drop bazel 7.x
+# The module map is the same for every target platform. The exec configuration
+# makes it only once.
 force_exec(
     name = "exec_layering_check_modulemap",
     target = ":generate_layering_check_modulemap",

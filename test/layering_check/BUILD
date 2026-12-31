@@ -1,6 +1,7 @@
 load("@bazel_skylib//rules:build_test.bzl", "build_test")
 load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test", "objc_library")
 load("//test/rules:action_command_line_test.bzl", "action_command_line_test")
+load(":modulemap_config_test.bzl", "modulemap_config_test")
 
 package(features = ["layering_check"])
 
@@ -82,6 +83,12 @@ action_command_line_test(
         "-Wno-module-import-in-extern-c",
     ],
     mnemonic = "CppCompile",
+    tags = ["requires_rules_based_toolchain"],
+    target_under_test = ":cxx20_non_textual_module_map",
+)
+
+modulemap_config_test(
+    name = "modulemap_config_test",
     tags = ["requires_rules_based_toolchain"],
     target_under_test = ":cxx20_non_textual_module_map",
 )
